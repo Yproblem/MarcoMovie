@@ -276,6 +276,34 @@ public final class AppStateStore {
         // 7. Load merged CMS config (with site overrides applied) & active site without redundant cold-start broadcast.
         reloadConfig(postNotification: false)
 
+        // 7a. First-launch default source for 观影视频. Existing user subscriptions are never overwritten.
+        // The supplied host is exposed through its standard MacCMS VOD API endpoint.
+        Task { @MainActor [weak self] in
+            guard let self, self.storage.subscriptions().isEmpty else { return }
+            let defaultSource = #"""
+            {
+              "sites": [
+                {
+                  "key": "guanying-4k",
+                  "name": "4K影视源",
+                  "type": 1,
+                  "api": "https://ysc.tengxuntaobao.win/api.php/provide/vod/",
+                  "searchable": true
+                }
+              ]
+            }
+            """#
+            do {
+                _ = try self.addSubscriptionFromRawJson(
+                    defaultSource,
+                    name: "4K影视源",
+                    group: "4K影视"
+                )
+            } catch {
+                NSLog("[观影视频] 默认4K影视源初始化失败：%@", error.localizedDescription)
+            }
+        }
+
         // 7b. Refresh cached netdisk count on external state changes (skip when reloadConfig/sync already refreshed it).
         NotificationCenter.default.addObserver(
             forName: .marcoStateDidChange,
