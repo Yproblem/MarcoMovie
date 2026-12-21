@@ -2352,7 +2352,7 @@ public struct CmsVideo: Codable, Hashable, Identifiable, Sendable {
             remarks,
             tag,
             description,
-            lines.map(\\.name).joined(separator: " "),
+            lines.map(\.name).joined(separator: " "),
             lines.flatMap { line in
                 line.episodes.flatMap { [$0.name, $0.originalFileName] }
             }.joined(separator: " ")
