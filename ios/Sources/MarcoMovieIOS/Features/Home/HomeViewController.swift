@@ -10607,7 +10607,7 @@ public final class HomeViewController: UIViewController,
         #if DEBUG || targetEnvironment(simulator)
         if store.isSimulatorDemoMode {
             if categoryId == "all" || categoryId.isEmpty {
-                catalogVideos = SimulatorDemoFixtures.videos
+                catalogVideos = Self.deduplicateVideos(SimulatorDemoFixtures.videos)
             } else {
                 catalogVideos = Self.deduplicateVideos(SimulatorDemoFixtures.videos).filter { video in
                     switch categoryId {
