@@ -2483,9 +2483,9 @@ public final class RootNavigationCoordinator: UIViewController,
         let store = AppStateStore.shared
         let activeSiteName = store.activeSite?.name.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         let subtitle = activeSiteName.isEmpty
-            ? "选择数据源、多仓或网盘配置"
+            ? "管理 4K 片源或切换数据源"
             : "当前片源：\(activeSiteName)"
-        let sheet = UIAlertController(title: "Marco Movie", message: subtitle, preferredStyle: .actionSheet)
+        let sheet = UIAlertController(title: "观影视频", message: subtitle, preferredStyle: .actionSheet)
         sheet.addAction(UIAlertAction(title: "切换片源", style: .default) { [weak self] _ in
             guard let self = self else { return }
             self.selectSection(.home)
@@ -2692,7 +2692,7 @@ public final class RootNavigationCoordinator: UIViewController,
         pill.updateCard(
             .brand,
             content: MarcoDynamicPillCardContent(
-                title: "Marco Movie",
+                title: "观影视频",
                 subtitle: activeSection == .home ? "滑卡切换 · 轻点回顶" : "轻点返回主页 · 滑卡切换"
             )
         )
