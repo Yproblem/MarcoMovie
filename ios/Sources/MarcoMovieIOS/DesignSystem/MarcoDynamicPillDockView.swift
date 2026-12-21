@@ -2472,6 +2472,18 @@ public final class MarcoDynamicPillDockView: UIView, UIPointerInteractionDelegat
 
     // MARK: - Card Stack Sync & Brand Micro-Caption
 
+    // The main dock owns its own visible-card sequence. Keep live TV and cloud cards
+    // out of the 4K-focused deck while preserving deterministic cycling for gestures.
+    private var visibleCardKinds: [DynamicPillCardKind] {
+        DynamicPillCardKind.allCases.filter { $0 != .live && $0 != .cloud }
+    }
+
+    private func nextVisibleKind(after kind: DynamicPillCardKind) -> DynamicPillCardKind {
+        let kinds = visibleCardKinds
+        guard let index = kinds.firstIndex(of: kind), !kinds.isEmpty else { return .brand }
+        return kinds[(index + 1) % kinds.count]
+    }
+
     private func previousKind(before kind: DynamicPillCardKind) -> DynamicPillCardKind {
         let all = visibleCardKinds
         guard let index = all.firstIndex(of: kind) else { return .brand }
