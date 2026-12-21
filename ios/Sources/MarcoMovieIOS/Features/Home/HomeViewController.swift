@@ -5057,11 +5057,11 @@ private final class HomeEmptySourceCardCell: UICollectionViewCell {
                 weight: .semibold,
                 hierarchicalColor: MarcoColors.accentTint
             )
-            titleLabel.text = "欢迎使用 Marco Movie"
-            bodyLabel.text = "本工具不内置、不提供、不托管任何影视内容或片源。请先导入您自有的合规订阅源、连接个人网盘或局域网媒体库（Emby / Jellyfin / Plex / WebDAV / SMB）。"
-            importButton.setContent(title: "+ 导入片源订阅", symbolName: nil)
-            qrButton.isHidden = false
-            connectMediaLibraryButton.isHidden = false
+            titleLabel.text = "欢迎使用观影视频"
+            bodyLabel.text = "已为你准备 4K 影视源。首页、分类和搜索只展示明确标注 4K、2160p 或 UHD 的片源；如果暂时没有内容，可以检查片源连接状态。"
+            importButton.setContent(title: "+ 管理 4K 片源", symbolName: nil)
+            qrButton.isHidden = true
+            connectMediaLibraryButton.isHidden = true
             importOuterButton.isHidden = true
         }
     }
