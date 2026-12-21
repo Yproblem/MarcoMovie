@@ -638,9 +638,8 @@ public final class RootNavigationCoordinator: UIViewController,
             UIKeyCommand(title: "搜索影片", action: #selector(shortcutSearch), input: "f", modifierFlags: .command),
             UIKeyCommand(title: "打开设置", action: #selector(shortcutSettings), input: ",", modifierFlags: .command),
             UIKeyCommand(title: "主页", action: #selector(shortcutTab1), input: "1", modifierFlags: .command),
-            UIKeyCommand(title: "电视直播", action: #selector(shortcutTab2), input: "2", modifierFlags: .command),
-            UIKeyCommand(title: "我的", action: #selector(shortcutTab3), input: "3", modifierFlags: .command),
-            UIKeyCommand(title: "设置", action: #selector(shortcutTab4), input: "4", modifierFlags: .command),
+            UIKeyCommand(title: "我的", action: #selector(shortcutTab2), input: "2", modifierFlags: .command),
+            UIKeyCommand(title: "设置", action: #selector(shortcutTab3), input: "3", modifierFlags: .command),
             UIKeyCommand(title: "关闭弹窗或锁定隐私", action: #selector(shortcutEscape), input: UIKeyCommand.inputEscape, modifierFlags: []),
         ]
     }
@@ -649,8 +648,7 @@ public final class RootNavigationCoordinator: UIViewController,
     @objc private func shortcutSettings() { selectSection(.settings) }
     @objc private func shortcutTab1() { selectSection(.home) }
     @objc private func shortcutTab2() { selectSection(.library) }
-    @objc private func shortcutTab3() { selectSection(.library) }
-    @objc private func shortcutTab4() { selectSection(.settings) }
+    @objc private func shortcutTab3() { selectSection(.settings) }
 
     @objc private func shortcutEscape() {
         if let floating = activeFloatingSearchController, floating.presentingViewController != nil {
@@ -2396,22 +2394,9 @@ public final class RootNavigationCoordinator: UIViewController,
                     bar.setOverDarkHero(homeEditorialOverDarkHero, animated: animated)
                     bar.setContentScrolled(homeEditorialScrolled, animated: animated)
                 case .live:
+                    bar.setRightBrandHub()
                     bar.setOverDarkHero(false, animated: animated)
                     bar.setContentScrolled(false, animated: animated)
-                    bar.setRightActions([
-                        MarcoEditorialTopAction(id: "live.import", title: "导入", symbolName: "plus.circle") { [weak self] in
-                            if let liveVC = self?.cachedControllers[.live] as? LiveTvViewController {
-                                liveVC.loadViewIfNeeded()
-                                liveVC.presentImportLiveSource()
-                            }
-                        },
-                        MarcoEditorialTopAction(id: "live.refresh", title: "刷新", symbolName: "arrow.clockwise") { [weak self] in
-                            if let liveVC = self?.cachedControllers[.live] as? LiveTvViewController {
-                                liveVC.loadViewIfNeeded()
-                                liveVC.refreshActiveLivePlaylist()
-                            }
-                        },
-                    ])
                 case .library:
                     bar.setOverDarkHero(false, animated: animated)
                     bar.setContentScrolled(false, animated: animated)
@@ -2671,7 +2656,6 @@ public final class RootNavigationCoordinator: UIViewController,
         let visibleSites = store.visibleAvailableSites()
             .filter { !$0.isPickerHiddenUtilitySite && !$0.isBannerNoticeSite && !$0.isConfigCenterSite }
         let activeSiteName = store.activeSite?.name.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-        let liveSources = store.visibleLiveSources()
         let loggedInDrives = store.loggedInNetdiskCount
         let mountedCount = store.mountedMediaLibraries().count
         let favorites = isPrivate ? store.storage.privateFavorites() : store.storage.favorites()
@@ -2680,8 +2664,7 @@ public final class RootNavigationCoordinator: UIViewController,
         let historySig = latestHistory.map {
             "\($0.site)|\($0.id)|\($0.title)|\($0.episode)|\($0.position)|\($0.duration)|\($0.poster)|\($0.updated)"
         } ?? "none"
-        let liveFirst = liveSources.first?.name ?? ""
-        let signature = "\(isPrivate ? 1 : 0)|\(historySig)|\(activeSiteName)|\(visibleSites.count)|\(liveFirst)|\(liveSources.count)|\(activeSection.rawValue)|\(loggedInDrives)|\(mountedCount)|\(favorites.count)|\(latestFavTitle)"
+        let signature = "\(isPrivate ? 1 : 0)|\(historySig)|\(activeSiteName)|\(visibleSites.count)|\(activeSection.rawValue)|\(loggedInDrives)|\(mountedCount)|\(favorites.count)|\(latestFavTitle)"
 
         if !force && signature == lastDynamicPillDataSignature {
             return
@@ -2774,25 +2757,6 @@ public final class RootNavigationCoordinator: UIViewController,
             )
         )
 
-        // 4. Live TV card
-        let liveSubtitle: String
-        if activeSection == .live {
-            liveSubtitle = liveSources.isEmpty ? "正在直播页 · 轻点导入直播源" : "正在浏览直播频道"
-        } else if !liveFirst.isEmpty {
-            liveSubtitle = "默认源 · \(liveFirst)"
-        } else {
-            liveSubtitle = "轻点进入高清频道直播"
-        }
-        pill.updateCard(
-            .live,
-            content: MarcoDynamicPillCardContent(
-                title: "电视直播",
-                subtitle: liveSubtitle,
-                badge: liveSources.isEmpty ? "直播" : "\(liveSources.count) 源",
-                isLiveIndicatorVisible: (activeSection == .live)
-            )
-        )
-
         // 5. Cloud & Netdisk Center card
         let cloudSub: String
         let cloudBadge: String
@@ -2858,7 +2822,7 @@ public final class RootNavigationCoordinator: UIViewController,
             handleDockMenuAction(.switchSource)
 
         case .live:
-            selectSection(.live)
+            selectSection(.home)
 
         case .cloud:
             ConfigCenterViewController.presentSheet(from: self, store: AppStateStore.shared)
