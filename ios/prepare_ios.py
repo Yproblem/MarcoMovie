@@ -24,7 +24,7 @@ IOS_DIR = Path(__file__).resolve().parent
 REPO_ROOT = IOS_DIR.parent
 
 EDITION_VERSIONS_PATH = IOS_DIR / "edition-versions.json"
-BUNDLE_IDENTIFIER = "com.pilipala.marcoMovie"
+BUNDLE_IDENTIFIER = "com.yproblem.guanyingvideo"
 DEFAULT_MIN_IOS = "15.0"
 
 QUICKJS_SRC_DIR = REPO_ROOT / "flutter" / "packages" / "quickjs_engine" / "native" / "cxx" / "quickjs"
@@ -6249,11 +6249,11 @@ def generate_info_plist(min_ios: str = DEFAULT_MIN_IOS, runner_dir: Path = RUNNE
     info = {
         "CFBundleDevelopmentRegion": "zh_CN",
         "CFBundleAllowMixedLocalizations": True,
-        "CFBundleDisplayName": "Marco Movie",
+        "CFBundleDisplayName": "观影视频",
         "CFBundleExecutable": "MarcoMovieIOS",
         "CFBundleIdentifier": BUNDLE_IDENTIFIER,
         "CFBundleInfoDictionaryVersion": "6.0",
-        "CFBundleName": "MarcoMovieIOS",
+        "CFBundleName": "观影视频",
         "CFBundlePackageType": "APPL",
         "CFBundleShortVersionString": "$(MARKETING_VERSION)",
         "CFBundleVersion": "$(CURRENT_PROJECT_VERSION)",
