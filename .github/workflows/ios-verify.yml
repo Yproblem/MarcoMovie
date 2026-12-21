@@ -70,7 +70,7 @@ jobs:
             ios/sim-evidence/screenshots/*.png
 
   build-ios:
-    needs: [verify-ios-offline, verify-ios-simulator]
+    needs: [verify-ios-offline]
     if: ${{ always() && needs.verify-ios-offline.result == 'success' }}
     uses: ./.github/workflows/build-ios-ipa.yml
 
