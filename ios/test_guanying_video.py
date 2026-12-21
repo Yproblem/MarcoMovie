@@ -36,9 +36,13 @@ class GuanyingVideoBuildTests(unittest.TestCase):
 
     def test_live_tv_is_not_a_primary_navigation_destination(self):
         nav = (SOURCES / "MarcoMovieIOS" / "App" / "RootNavigationCoordinator.swift").read_text(encoding="utf-8")
+        dock = (SOURCES / "MarcoMovieIOS" / "DesignSystem" / "MarcoFloatingDockView.swift").read_text(encoding="utf-8")
+        pill = (SOURCES / "MarcoMovieIOS" / "DesignSystem" / "MarcoDynamicPillDockView.swift").read_text(encoding="utf-8")
         self.assertIn("public static let compactTabs: [AppSection] = [.home, .library, .settings]", nav)
         self.assertIn("public static let padTopTabs: [AppSection] = [.home, .library, .settings]", nav)
         self.assertIn("public static let regularSidebarItems: [AppSection] = [.home, .search, .library, .settings]", nav)
+        self.assertNotIn('(.live, "marco.dock.tab.live")', dock)
+        self.assertIn("DynamicPillCardKind.allCases.filter { $0 != .live }", pill)
 
 
 if __name__ == "__main__":
