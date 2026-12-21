@@ -1044,7 +1044,7 @@ private final class MarcoDynamicPillArcFanOverlay: UIView {
     }
 
     private var visibleCardKinds: [DynamicPillCardKind] {
-        DynamicPillCardKind.allCases.filter { $0 != .live }
+        DynamicPillCardKind.allCases.filter { $0 != .live && $0 != .cloud }
     }
 
     private func nextVisibleKind(after kind: DynamicPillCardKind) -> DynamicPillCardKind {
@@ -1652,7 +1652,6 @@ public final class MarcoDynamicPillDockView: UIView, UIPointerInteractionDelegat
         .brand: MarcoDynamicPillCardContent(title: "观影视频", subtitle: "点击回到首页顶部"),
         .resume: MarcoDynamicPillCardContent(title: "继续观看", subtitle: "播放影片后自动出现在这里", badge: "续播"),
         .source: MarcoDynamicPillCardContent(title: "切换片源", subtitle: "轻点一键切换片源", badge: "换源"),
-        .cloud: MarcoDynamicPillCardContent(title: "云盘中心", subtitle: "管理网盘账号与个人媒体库", badge: "网盘"),
         .favorites: MarcoDynamicPillCardContent(title: "追剧收藏", subtitle: "轻点查看收藏与我的片单", badge: "收藏"),
     ]
 
