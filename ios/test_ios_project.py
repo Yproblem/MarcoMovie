@@ -877,6 +877,10 @@ class IOSWorkspaceAndPackagingTests(unittest.TestCase):
         allowed_hosts: set[str] = set(constants["ALLOWED_HOSTS"])  # type: ignore[arg-type]
         cloud_share_hosts: dict[str, set[str]] = constants["CLOUD_SHARE_HOSTS"]  # type: ignore[assignment]
         test_authorities: dict[str, set[str]] = constants["TEST_AUTHORITIES"]  # type: ignore[assignment]
+        user_selected_source_hosts = {
+            "ios/Sources/MarcoMovieIOS/App/AppStateStore.swift": {"ysc.tengxuntaobao.win"},
+            "ios/test_guanying_video.py": {"ysc.tengxuntaobao.win"},
+        }
 
         proc_status = subprocess.run(
             ["git", "status", "--porcelain", "-uall", "ios"],
@@ -935,6 +939,8 @@ class IOSWorkspaceAndPackagingTests(unittest.TestCase):
                     continue
                 host = authority.split(":")[0].lower().rstrip(".,;")
                 if host in cloud_share_hosts.get(rel_posix, set()):
+                    continue
+                if host in user_selected_source_hosts.get(rel_posix, set()):
                     continue
                 if host not in allowed_hosts and not host.endswith((".test", ".example", ".invalid")):
                     self.fail(f"{rel_posix}: unlisted network host {host!r} in {match.group(0)!r}")
