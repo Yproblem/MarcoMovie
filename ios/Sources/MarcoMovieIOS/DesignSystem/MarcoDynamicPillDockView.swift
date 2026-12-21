@@ -1043,18 +1043,28 @@ private final class MarcoDynamicPillArcFanOverlay: UIView {
         hintPill.addSubview(hintLabel)
     }
 
+    private var visibleCardKinds: [DynamicPillCardKind] {
+        DynamicPillCardKind.allCases.filter { $0 != .live }
+    }
+
+    private func nextVisibleKind(after kind: DynamicPillCardKind) -> DynamicPillCardKind {
+        let kinds = visibleCardKinds
+        guard let index = kinds.firstIndex(of: kind) else { return .brand }
+        return kinds[(index + 1) % kinds.count]
+    }
+
     private func rebuildCandidateItems(excluding currentKind: DynamicPillCardKind) {
         for view in itemViews {
             view.removeFromSuperview()
         }
         itemViews.removeAll()
 
-        // Only fan the OTHER 5 cards (never duplicate the currently held bottom card)
+        // Only fan the other visible cards; live TV is intentionally excluded.
         var candidates: [DynamicPillCardKind] = []
-        var cursor = currentKind.next
-        while cursor != currentKind && candidates.count < DynamicPillCardKind.allCases.count {
+        var cursor = nextVisibleKind(after: currentKind)
+        while cursor != currentKind && candidates.count < max(0, visibleCardKinds.count - 1) {
             candidates.append(cursor)
-            cursor = cursor.next
+            cursor = nextVisibleKind(after: cursor)
         }
         for kind in candidates {
             let item = MarcoArcFanCardItemView(kind: kind)
@@ -1639,10 +1649,9 @@ public final class MarcoDynamicPillDockView: UIView, UIPointerInteractionDelegat
     // MARK: - Live Data & Physics State
 
     private var cardContents: [DynamicPillCardKind: MarcoDynamicPillCardContent] = [
-        .brand: MarcoDynamicPillCardContent(title: "Marco Movie", subtitle: "点击回到首页顶部"),
+        .brand: MarcoDynamicPillCardContent(title: "观影视频", subtitle: "点击回到首页顶部"),
         .resume: MarcoDynamicPillCardContent(title: "继续观看", subtitle: "播放影片后自动出现在这里", badge: "续播"),
         .source: MarcoDynamicPillCardContent(title: "切换片源", subtitle: "轻点一键切换片源", badge: "换源"),
-        .live: MarcoDynamicPillCardContent(title: "电视直播", subtitle: "轻点进入高清频道直播", badge: "直播"),
         .cloud: MarcoDynamicPillCardContent(title: "云盘中心", subtitle: "管理网盘账号与个人媒体库", badge: "网盘"),
         .favorites: MarcoDynamicPillCardContent(title: "追剧收藏", subtitle: "轻点查看收藏与我的片单", badge: "收藏"),
     ]
@@ -2465,15 +2474,16 @@ public final class MarcoDynamicPillDockView: UIView, UIPointerInteractionDelegat
     // MARK: - Card Stack Sync & Brand Micro-Caption
 
     private func previousKind(before kind: DynamicPillCardKind) -> DynamicPillCardKind {
-        let all = DynamicPillCardKind.allCases
-        return all[(kind.rawValue + all.count - 1) % all.count]
+        let all = visibleCardKinds
+        guard let index = all.firstIndex(of: kind) else { return .brand }
+        return all[(index + all.count - 1) % all.count]
     }
 
     private func syncVisibleCards() {
         let dark = effectiveDarkAppearance
         let k0 = frontCard
-        let k1 = k0.next
-        let k2 = k1.next
+        let k1 = nextVisibleKind(after: k0)
+        let k2 = nextVisibleKind(after: k1)
         let kBottom = previousKind(before: k0)
 
         let c0 = cardContents[k0] ?? MarcoDynamicPillCardContent(title: k0.displayName, subtitle: "")
@@ -2491,7 +2501,8 @@ public final class MarcoDynamicPillDockView: UIView, UIPointerInteractionDelegat
 
     private func updateDeckAccessibility() {
         deckTapControl.accessibilityLabel = frontCardView.accessibilitySummary()
-        deckTapControl.accessibilityValue = "\(frontCard.rawValue + 1) / \(DynamicPillCardKind.allCases.count)"
+        let index = visibleCardKinds.firstIndex(of: frontCard).map { $0 + 1 } ?? 1
+        deckTapControl.accessibilityValue = "\(index) / \(visibleCardKinds.count)"
     }
 
     private func triggerBrandHintIfNeeded() {
