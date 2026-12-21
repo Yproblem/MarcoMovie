@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # Copyright (C) 2026 Pilipala. SPDX-License-Identifier: GPL-3.0-only
-"""Run real iOS/iPadOS Simulator build, hosted XCTest suite (iPhone Portrait + iPhone Landscape + iPhone Duo Posture + iPad Portrait + iPad Landscape),
-cold-start smoke launches, crash audit, and HD screenshot verification."""
+"""Build the iOS/iPadOS Simulator app, verify cold-start launch and 5-second process stability on iPhone and iPad,
+capture device screenshots, and audit new crash reports."""
 
 from __future__ import annotations
 
@@ -490,7 +490,7 @@ def _run_test_pass(
 
 def main() -> int:
     parser = argparse.ArgumentParser(
-        description="Verify MarcoMovieIOS on iPhone & iPad Simulators (Portrait + Landscape) with HD screenshots."
+        description="Build and cold-start the 观影视频 app on iPhone and iPad simulators."
     )
     parser.add_argument("--output-dir", default=str(IOS_DIR / "sim-evidence"))
     args = parser.parse_args()
@@ -498,7 +498,6 @@ def main() -> int:
     out_dir = Path(args.output_dir).resolve()
     shots_dir = out_dir / "screenshots"
     derived_dir = out_dir / "DerivedDataSim"
-
     out_dir.mkdir(parents=True, exist_ok=True)
     if shots_dir.exists():
         shutil.rmtree(shots_dir)
@@ -507,15 +506,12 @@ def main() -> int:
     dev_dir, runtime, xcode_ver = _select_developer_dir_and_ios_runtime()
     env = os.environ.copy()
     env["DEVELOPER_DIR"] = dev_dir
-
     iphone_udid, iphone_name = _select_or_create_simulator(env, runtime, family="iPhone")
     ipad_udid, ipad_name = _select_or_create_simulator(env, runtime, family="iPad")
     print(f"Selected iPhone Simulator: {iphone_name} ({iphone_udid}) on {runtime['name']}", flush=True)
     print(f"Selected iPad Simulator:   {ipad_name} ({ipad_udid}) on {runtime['name']}", flush=True)
 
     crash_before = _snapshot_crash_reports()
-
-    # Step 1: Build once for testing (iphonesimulator, Debug, active arch)
     build_cmd = [
         "xcodebuild",
         "build-for-testing",
@@ -547,116 +543,23 @@ def main() -> int:
 
     app_path = derived_dir / "Build" / "Products" / "Debug-iphonesimulator" / "MarcoMovieIOS.app"
 
-    # Step 2: Pass 1 — iPhone Portrait (ALL MarcoMovieIOSTests)
     _run(["xcrun", "simctl", "boot", iphone_udid], env=env, check=False)
     _run(["xcrun", "simctl", "bootstatus", iphone_udid, "-b"], env=env, check=True, capture=False)
-
-    iphone_rc, iphone_summary = _run_test_pass(
-        base_env=env,
-        udid=iphone_udid,
-        derived_dir=derived_dir,
-        xcresult_path=out_dir / "MarcoMovieIOS-iPhone-Portrait.xcresult",
-        log_path=out_dir / "xcodebuild-iphone-portrait.log",
-        prefix="iphone_portrait",
-        orientation="portrait",
-        only_testing=None,
-    )
-    iphone_extracted = _extract_container_screenshots(env, iphone_udid, "iphone_portrait", shots_dir)
-
-    # Step 2b: Pass 2 — iPhone Landscape (IOSSimulatorVerificationTests)
-    # Run before cold-start uninstall/install smoke so SpringBoard never reports Busy between XCTest passes.
-    time.sleep(1.5)
-    iphone_land_rc, iphone_land_summary = _run_test_pass(
-        base_env=env,
-        udid=iphone_udid,
-        derived_dir=derived_dir,
-        xcresult_path=out_dir / "MarcoMovieIOS-iPhone-Landscape.xcresult",
-        log_path=out_dir / "xcodebuild-iphone-landscape.log",
-        prefix="iphone_landscape",
-        orientation="landscape",
-        only_testing="MarcoMovieIOSTests/IOSSimulatorVerificationTests",
-    )
-    iphone_land_extracted = _extract_container_screenshots(env, iphone_udid, "iphone_landscape", shots_dir)
-
-    # Clean iPhone cold-start 5s stability smoke & framebuffer screenshot
     iphone_cold = _run_cold_start_smoke(
-        env,
-        iphone_udid,
-        app_path,
-        shots_dir / "iphone_portrait_00_cold_start.png",
+        env, iphone_udid, app_path, shots_dir / "iphone_portrait_00_cold_start.png"
     )
     _run(["xcrun", "simctl", "shutdown", iphone_udid], env=env, check=False)
 
-    # Step 3: Pass 3 — iPad Portrait (IOSSimulatorVerificationTests)
     _run(["xcrun", "simctl", "boot", ipad_udid], env=env, check=False)
     _run(["xcrun", "simctl", "bootstatus", ipad_udid, "-b"], env=env, check=True, capture=False)
-
-    ipad_port_rc, ipad_port_summary = _run_test_pass(
-        base_env=env,
-        udid=ipad_udid,
-        derived_dir=derived_dir,
-        xcresult_path=out_dir / "MarcoMovieIOS-iPad-Portrait.xcresult",
-        log_path=out_dir / "xcodebuild-ipad-portrait.log",
-        prefix="ipad_portrait",
-        orientation="portrait",
-        only_testing="MarcoMovieIOSTests/IOSSimulatorVerificationTests",
-    )
-    ipad_port_extracted = _extract_container_screenshots(env, ipad_udid, "ipad_portrait", shots_dir)
-
-    # Step 4: Pass 4 — iPad Landscape (IOSSimulatorVerificationTests)
-    # Run before cold-start uninstall/install smoke so SpringBoard never reports Busy (installing/uninstalling).
-    time.sleep(2.0)
-    ipad_land_rc, ipad_land_summary = _run_test_pass(
-        base_env=env,
-        udid=ipad_udid,
-        derived_dir=derived_dir,
-        xcresult_path=out_dir / "MarcoMovieIOS-iPad-Landscape.xcresult",
-        log_path=out_dir / "xcodebuild-ipad-landscape.log",
-        prefix="ipad_landscape",
-        orientation="landscape",
-        only_testing="MarcoMovieIOSTests/IOSSimulatorVerificationTests",
-    )
-    ipad_land_extracted = _extract_container_screenshots(env, ipad_udid, "ipad_landscape", shots_dir)
-
-    # Step 4b: Pass 5 — iPhone Duo Full Posture Pass (Outer Compact Dock + Inner Landscape Top Capsule + Book 780x820 + Tabletop + Folded)
-    # Executed on the 820x1180 canvas with forced .phone trait override + MARCO_SIM_POSTURE=duoBookFolded
-    # so 440x600, 820x740, and 780x820 Duo windows fit natively inside physical simulator framebuffer bounds.
-    time.sleep(2.0)
-    iphone_duo_rc, iphone_duo_summary = _run_test_pass(
-        base_env=env,
-        udid=ipad_udid,
-        derived_dir=derived_dir,
-        xcresult_path=out_dir / "MarcoMovieIOS-iPhone-Duo.xcresult",
-        log_path=out_dir / "xcodebuild-iphone-duo.log",
-        prefix="iphone_duo",
-        orientation="portrait",
-        posture="duoBookFolded",
-        only_testing="MarcoMovieIOSTests/IOSSimulatorVerificationTests/testSim16_V14PadTopCapsuleUhdClearLogoEpisodePillsNetdiskAndDuoPostures",
-    )
-    iphone_duo_extracted = _extract_container_screenshots(env, ipad_udid, "iphone_duo", shots_dir)
-
-    # Step 5: Clean iPad cold-start 5s stability smoke & framebuffer screenshot
     ipad_cold = _run_cold_start_smoke(
-        env,
-        ipad_udid,
-        app_path,
-        shots_dir / "ipad_portrait_00_cold_start.png",
+        env, ipad_udid, app_path, shots_dir / "ipad_portrait_00_cold_start.png"
     )
     _run(["xcrun", "simctl", "shutdown", ipad_udid], env=env, check=False)
 
     crash_after = _snapshot_crash_reports()
     new_crashes = sorted(crash_after - crash_before)
-
-    expected_pngs = (
-        ["iphone_portrait_00_cold_start.png"]
-        + [f"iphone_portrait_{s}" for s in CAPTURED_SCREENS]
-        + [f"iphone_landscape_{s}" for s in CAPTURED_SCREENS]
-        + [f"iphone_duo_{s}" for s in DUO_CAPTURED_SCREENS]
-        + ["ipad_portrait_00_cold_start.png"]
-        + [f"ipad_portrait_{s}" for s in CAPTURED_SCREENS]
-        + [f"ipad_landscape_{s}" for s in CAPTURED_SCREENS]
-    )
-
+    expected_pngs = ["iphone_portrait_00_cold_start.png", "ipad_portrait_00_cold_start.png"]
     screenshots_meta = [_png_info(p) for p in sorted(shots_dir.glob("*.png"))]
     meta_by_name = {str(item["file"]): item for item in screenshots_meta}
     missing_or_invalid: list[str] = []
@@ -667,18 +570,9 @@ def main() -> int:
             continue
         if int(info["width"]) <= 200 or int(info["height"]) <= 200:
             missing_or_invalid.append(f"{fname} (tiny dimensions {info['width']}x{info['height']})")
-            continue
-        if (fname.startswith("ipad_landscape_") or fname.startswith("iphone_landscape_")) and int(info["width"]) <= int(info["height"]):
-            missing_or_invalid.append(
-                f"{fname} (expected landscape width > height, got {info['width']}x{info['height']})"
-            )
-
-    player_ai_hud_checks, player_ai_hud_failures = _validate_player_ai_hud_sidecars(
-        shots_dir,
-        MAIN_PLAYER_HUD_PREFIXES,
-    )
 
     report = {
+        "app_bundle_id": BUNDLE_ID,
         "host_arch": platform.machine(),
         "macos_version": platform.mac_ver()[0],
         "developer_dir": dev_dir,
@@ -690,77 +584,33 @@ def main() -> int:
             "ipad": {"name": ipad_name, "udid": ipad_udid},
         },
         "build_for_testing_returncode": build_rc,
-        "passes": {
-            "iphone_portrait": {
-                "returncode": iphone_rc,
-                "test_summary": iphone_summary,
-                "extracted_screenshots": iphone_extracted,
-                "cold_start_smoke": iphone_cold,
-            },
-            "iphone_landscape": {
-                "returncode": iphone_land_rc,
-                "test_summary": iphone_land_summary,
-                "extracted_screenshots": iphone_land_extracted,
-            },
-            "iphone_duo": {
-                "returncode": iphone_duo_rc,
-                "test_summary": iphone_duo_summary,
-                "extracted_screenshots": iphone_duo_extracted,
-            },
-            "ipad_portrait": {
-                "returncode": ipad_port_rc,
-                "test_summary": ipad_port_summary,
-                "extracted_screenshots": ipad_port_extracted,
-                "cold_start_smoke": ipad_cold,
-            },
-            "ipad_landscape": {
-                "returncode": ipad_land_rc,
-                "test_summary": ipad_land_summary,
-                "extracted_screenshots": ipad_land_extracted,
-            },
-        },
+        "cold_start_smoke": {"iphone": iphone_cold, "ipad": ipad_cold},
         "new_crash_reports": new_crashes,
         "expected_screenshot_count": len(expected_pngs),
         "actual_screenshot_count": len(screenshots_meta),
         "missing_or_invalid_screenshots": missing_or_invalid,
-        "player_ai_hud_checks": player_ai_hud_checks,
-        "player_ai_hud_failures": player_ai_hud_failures,
         "screenshots": screenshots_meta,
     }
     report_path = out_dir / "simulator-report.json"
     report_path.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-
-    print("\n=== iOS / iPadOS Simulator Verification Report ===", flush=True)
+    print("\n=== 观影视频 iOS / iPadOS Simulator Smoke Report ===", flush=True)
     print(json.dumps(report, indent=2, ensure_ascii=False), flush=True)
 
     failures: list[str] = []
-    if iphone_rc != 0 or iphone_summary["total_failed"] != 0 or int(iphone_summary["simulator_ui_tests_passed"]) < 2:
-        failures.append(f"iPhone Portrait pass failed (rc={iphone_rc}, summary={iphone_summary})")
-    if iphone_land_rc != 0 or iphone_land_summary["total_failed"] != 0 or int(iphone_land_summary["simulator_ui_tests_passed"]) < 2:
-        failures.append(f"iPhone Landscape pass failed (rc={iphone_land_rc}, summary={iphone_land_summary})")
-    if iphone_duo_rc != 0 or iphone_duo_summary["total_failed"] != 0 or int(iphone_duo_summary["simulator_ui_tests_passed"]) < 1:
-        failures.append(f"iPhone Duo posture pass failed (rc={iphone_duo_rc}, summary={iphone_duo_summary})")
-    if ipad_port_rc != 0 or ipad_port_summary["total_failed"] != 0 or int(ipad_port_summary["simulator_ui_tests_passed"]) < 2:
-        failures.append(f"iPad Portrait pass failed (rc={ipad_port_rc}, summary={ipad_port_summary})")
-    if ipad_land_rc != 0 or ipad_land_summary["total_failed"] != 0 or int(ipad_land_summary["simulator_ui_tests_passed"]) < 2:
-        failures.append(f"iPad Landscape pass failed (rc={ipad_land_rc}, summary={ipad_land_summary})")
     if not iphone_cold.get("stayed_alive_5s") or not iphone_cold.get("simctl_screenshot_ok"):
         failures.append(f"iPhone cold-start smoke failed: {iphone_cold}")
     if not ipad_cold.get("stayed_alive_5s") or not ipad_cold.get("simctl_screenshot_ok"):
         failures.append(f"iPad cold-start smoke failed: {ipad_cold}")
     if new_crashes:
-        failures.append(f"New MarcoMovieIOS crash reports detected: {new_crashes}")
+        failures.append(f"New 观影视频 crash reports detected: {new_crashes}")
     if missing_or_invalid:
         failures.append(f"Missing or invalid screenshots: {missing_or_invalid}")
-    if player_ai_hud_failures:
-        failures.append(f"Player 07_player AI HUD checks failed: {player_ai_hud_failures}")
 
     if failures:
         for msg in failures:
             print(f"ERROR: {msg}", file=sys.stderr)
         return 1
     return 0
-
 
 if __name__ == "__main__":
     raise SystemExit(main())

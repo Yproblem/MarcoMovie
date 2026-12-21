@@ -54,7 +54,7 @@ jobs:
       - name: Run MarcoIOSCore Swift regression test suite
         working-directory: ios
         run: swift test --verbose
-      - name: Run iPhone + iPad Portrait + iPad Landscape Simulator verification & HD screenshots
+      - name: Run iPhone + iPad cold-start smoke, crash audit & screenshots
         run: python3 ios/run_ios_simulator_verify.py --output-dir ios/sim-evidence
       - name: Upload iOS/iPadOS Simulator verification evidence
         if: always()
