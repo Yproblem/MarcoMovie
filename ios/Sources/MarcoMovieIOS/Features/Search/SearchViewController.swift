@@ -1915,7 +1915,7 @@ public final class SearchViewController: UIViewController,
                         let found = try await Self.withSiteSearchTimeout(seconds: perSiteTimeoutSeconds) {
                             try await cmsClient.search(site: site, keyword: keyword, page: 1, storage: storage)
                         }
-                        return .success(site: site, videos: found.filter(\\.hasExplicit4KSourceLabel))
+                        return .success(site: site, videos: found.filter(\.hasExplicit4KSourceLabel))
                     } catch let verifyErr as SourceVerificationError {
                         return .verificationRequired(
                             site: site,
@@ -2509,9 +2509,9 @@ public final class SearchViewController: UIViewController,
 
     private func resolvedHotVideos() -> [CmsVideo] {
         #if DEBUG || targetEnvironment(simulator)
-        if store.isSimulatorDemoMode { return SimulatorDemoFixtures.videos.filter(\\.hasExplicit4KSourceLabel) }
+        if store.isSimulatorDemoMode { return SimulatorDemoFixtures.videos.filter(\.hasExplicit4KSourceLabel) }
         #endif
-        return store.activeSiteHomeVideos.filter(\\.hasExplicit4KSourceLabel)
+        return store.activeSiteHomeVideos.filter(\.hasExplicit4KSourceLabel)
     }
 
     private func applySnapshot() {
