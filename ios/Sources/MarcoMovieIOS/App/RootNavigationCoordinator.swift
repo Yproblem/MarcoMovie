@@ -2367,7 +2367,7 @@ public final class RootNavigationCoordinator: UIViewController,
         }
 
         let visualSection: AppSection = (activeSection == .discover) ? .home : activeSection
-        let isEditorialPrimaryTab = (visualSection == .home || visualSection == .live || visualSection == .library)
+        let isEditorialPrimaryTab = (visualSection == .home || visualSection == .library)
         let shouldHide = !useDynamicPill || isHiddenNow || !isEditorialPrimaryTab
 
         bar.refreshPrivacyBadge()

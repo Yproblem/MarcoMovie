@@ -6356,8 +6356,8 @@ final class IOSSimulatorVerificationTests: XCTestCase {
         )
 
         // 4c-ii. Duo Inner Portrait + Dynamic Pill (`灵动丸` mode):
-        // Editorial Top Bar (`发现 · 直播 · 我的` + Brand Logo) MUST align to status Row-1 (`centerY == 48pt`, trailing avoidance >= 148pt)
-        // with ZERO ghost `电视直播` title overlap on Live and ZERO double safe-area top gap on Library.
+        // Editorial Top Bar (`4K影视 · 收藏` + 观影视频) MUST align to status Row-1 (`centerY == 48pt`, trailing avoidance >= 148pt)
+        // with ZERO ghost `电视直播` title overlap on legacy Live route and ZERO double safe-area top gap on Library.
         duoCoordinator.setBottomDockStyleOverrideForTesting(.dynamicPill)
         UIView.performWithoutAnimation {
             window.setNeedsLayout()
@@ -7624,15 +7624,16 @@ final class IOSSimulatorVerificationTests: XCTestCase {
         XCTAssertTrue(pill.isUserInteractionEnabled, "Dynamic Pill must accept user interaction")
         XCTAssertTrue(classicDock.isHidden || classicDock.alpha < 0.05, "Classic Dock must stay hidden when Dynamic Pill is active")
 
-        // Verify Android-aligned Persistent Editorial Top Bar mounts with `发现 · 直播 · 我的` + borderless Brand Wordmark
+        // Verify focused 4K Editorial Top Bar mounts with `4K影视 · 收藏` + 观影视频 wordmark
         let editorialTopBar = try XCTUnwrap(
             coordinator.editorialTopBarViewForTesting,
             "RootNavigationCoordinator must mount MarcoEditorialTopBarView for Dynamic Pill mode"
         )
         XCTAssertFalse(editorialTopBar.isHidden, "Editorial Top Bar must be visible in Dynamic Pill mode on Home")
         XCTAssertGreaterThan(editorialTopBar.alpha, 0.9)
-        XCTAssertEqual(editorialTopBar.tabButtonsForTesting.count, 3, "Editorial Top Bar must render 发现 · 直播 · 我的 tabs")
-        XCTAssertTrue(editorialTopBar.usesBorderlessBrandWordmarkForTesting, "Editorial Top Bar on Home must render borderless official Brand Wordmark")
+        XCTAssertEqual(editorialTopBar.tabButtonsForTesting.count, 2, "Editorial Top Bar must render 4K影视 · 收藏 tabs")
+        XCTAssertEqual(editorialTopBar.tabButtonsForTesting.compactMap { $0.title(for: .normal) }, ["4K影视", "收藏"])
+        XCTAssertTrue(editorialTopBar.usesBorderlessBrandWordmarkForTesting, "Editorial Top Bar on Home must render the localized 观影视频 wordmark")
 
         // Verify >= 44pt HIG hit targets & accurate hitTest routing
         for button in [
