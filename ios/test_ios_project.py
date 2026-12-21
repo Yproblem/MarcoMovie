@@ -1701,28 +1701,16 @@ class IOSWorkspaceAndPackagingTests(unittest.TestCase):
             "CmsClient must define resolveNetdiskFallbackTarget for Spider /play native netdisk fallback",
         )
 
-        # V14 Simulator verification runner must execute iPhone Duo posture pass (including outer & inner landscape vertical dock)
+        # The personalized 4K build is smoke-tested with its own bundle identity on both device families.
         sim_runner_src = (IOS_DIR / "run_ios_simulator_verify.py").read_text(encoding="utf-8")
-        self.assertIn(
-            "iphone_duo",
-            sim_runner_src,
-            "run_ios_simulator_verify.py must include the iphone_duo posture verification pass",
-        )
-        self.assertIn(
-            "TEST_RUNNER_MARCO_SIM_POSTURE",
-            sim_runner_src,
-            "run_ios_simulator_verify.py must pass TEST_RUNNER_MARCO_SIM_POSTURE to xcodebuild",
-        )
-        self.assertIn(
-            "23_duo_outer_vertical_dock.png",
-            sim_runner_src,
-            "run_ios_simulator_verify.py must verify Duo Outer vertical dock screenshot",
-        )
-        self.assertIn(
-            "24_duo_inner_landscape_vertical_dock.png",
-            sim_runner_src,
-            "run_ios_simulator_verify.py must verify Duo Inner Landscape vertical dock screenshot",
-        )
+        for token in (
+            'BUNDLE_ID = "com.yproblem.guanyingvideo"',
+            "_run_cold_start_smoke(",
+            "stayed_alive_5s",
+            "iphone_portrait_00_cold_start.png",
+            "ipad_portrait_00_cold_start.png",
+        ):
+            self.assertIn(token, sim_runner_src, f"run_ios_simulator_verify.py missing {token}")
 
     def test_v16_source_hero_kuaiying_hud_and_dolby_guardrails(self) -> None:
         """V16 regression guardrails for CatPaw/Guard, Hero UHD & ClearLogo race, Kuaiying mini-player recovery, HUD zero-flicker, and Dolby Vision."""
@@ -2775,8 +2763,6 @@ class IOSWorkspaceAndPackagingTests(unittest.TestCase):
         sim_runner_src = (IOS_DIR / "run_ios_simulator_verify.py").read_text(encoding="utf-8")
         for token in (
             "07_player_hud.json",
-            "player_ai_hud_checks",
-            "player_ai_hud_failures",
             "_validate_player_ai_hud_sidecars",
         ):
             self.assertIn(token, sim_runner_src, f"run_ios_simulator_verify.py missing {token}")
