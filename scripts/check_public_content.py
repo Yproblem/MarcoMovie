@@ -193,6 +193,13 @@ EXPERIMENT_HOSTS = {
 # Original cloud-provider endpoints used only for an explicitly selected share
 # and account. Keep review scoped to the adapter rather than permitting these
 # hosts in arbitrary public files. Synthetic media URLs stay test-scoped above.
+# A user-selected, explicitly configured iOS source. Keep this allowance scoped
+# to the app bootstrap and its regression test; do not globally trust the host.
+USER_SELECTED_SOURCE_HOSTS = {
+    'ios/Sources/MarcoMovieIOS/App/AppStateStore.swift': {'ysc.tengxuntaobao.win'},
+    'ios/test_guanying_video.py': {'ysc.tengxuntaobao.win'},
+}
+
 CLOUD_SHARE_HOSTS = {
     # Android TV's optional public episode metadata, official image host and attribution.
     'android-tv/src/main/java/com/pilipala/marcomovie/TvEpisodeMaze.java': {'api.tvmaze.com', 'static.tvmaze.com'},
@@ -355,6 +362,7 @@ for p in files:
                 and authority == 'api.tmdb.org' and match.group(0).startswith('https://')):continue
         if host in EXPERIMENT_HOSTS.get(relative.as_posix(), set()):continue
         if host in CLOUD_SHARE_HOSTS.get(relative.as_posix(), set()):continue
+        if host in USER_SELECTED_SOURCE_HOSTS.get(relative.as_posix(), set()):continue
         if relative.as_posix() in {'flutter/pubspec.lock', 'macos/pubspec.lock'} and host in {'pub.dev','dart.dev'}:continue
         if relative.as_posix() == 'docs/python-json-compatibility.md' and host == 'docs.python.org':continue
         if host not in ALLOWED_HOSTS and not host.endswith(('.test','.example','.invalid')):
