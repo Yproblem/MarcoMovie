@@ -5058,7 +5058,7 @@ private final class HomeEmptySourceCardCell: UICollectionViewCell {
                 hierarchicalColor: MarcoColors.accentTint
             )
             titleLabel.text = "欢迎使用观影视频"
-            bodyLabel.text = "已为你准备 4K 影视源。首页、分类和搜索只展示明确标注 4K、2160p 或 UHD 的片源；如果暂时没有内容，可以检查片源连接状态。"
+            bodyLabel.text = "已预设 4K 影视源。首页、分类和搜索只展示明确标注 4K、2160p 或 UHD 的片源；如果暂时没有内容，可以检查片源连接状态。"
             importButton.setContent(title: "+ 管理 4K 片源", symbolName: nil)
             qrButton.isHidden = true
             connectMediaLibraryButton.isHidden = true
