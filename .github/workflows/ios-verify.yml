@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - "feat/ios-native-*"
+      - "guanying-video-ios15"
     paths:
       - "ios/**"
       - "scripts/**"
