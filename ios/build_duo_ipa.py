@@ -20,7 +20,7 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--catpaw-frameworks-dir", type=Path, default=stage / "catpaw-frameworks")
     parser.add_argument("--mpv-xcframeworks-dir", type=Path, default=stage / "mpv-xcframeworks")
     parser.add_argument(
-        "--ipa", type=Path, help="Output path (defaults to ios/dist/MarcoMovie-<version>-ios-duo-unsigned.ipa)"
+        "--ipa", type=Path, help="Output path (defaults to ios/dist/GuanyingVideo-<version>-ios-unsigned.ipa)"
     )
     args = parser.parse_args(argv)
 
@@ -33,7 +33,7 @@ def main(argv: list[str] | None = None) -> None:
 
     min_ios = patch_ios_ipa.DEFAULT_MIN_IOS
     version, build = prepare_ios.read_ios_edition_version()
-    ipa_path = args.ipa or ios_dir / "dist" / f"MarcoMovie-{version}-ios-duo-unsigned.ipa"
+    ipa_path = args.ipa or ios_dir / "dist" / f"GuanyingVideo-{version}-ios-unsigned.ipa"
     runtime_inputs = {
         "python_stage_dir": args.python_stage_dir.resolve(),
         "catpaw_frameworks_dir": args.catpaw_frameworks_dir.resolve(),
