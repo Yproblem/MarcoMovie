@@ -2656,15 +2656,13 @@ public final class RootNavigationCoordinator: UIViewController,
         let visibleSites = store.visibleAvailableSites()
             .filter { !$0.isPickerHiddenUtilitySite && !$0.isBannerNoticeSite && !$0.isConfigCenterSite }
         let activeSiteName = store.activeSite?.name.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-        let loggedInDrives = store.loggedInNetdiskCount
-        let mountedCount = store.mountedMediaLibraries().count
         let favorites = isPrivate ? store.storage.privateFavorites() : store.storage.favorites()
         let latestFavTitle = favorites.first?.title.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
 
         let historySig = latestHistory.map {
             "\($0.site)|\($0.id)|\($0.title)|\($0.episode)|\($0.position)|\($0.duration)|\($0.poster)|\($0.updated)"
         } ?? "none"
-        let signature = "\(isPrivate ? 1 : 0)|\(historySig)|\(activeSiteName)|\(visibleSites.count)|\(activeSection.rawValue)|\(loggedInDrives)|\(mountedCount)|\(favorites.count)|\(latestFavTitle)"
+        let signature = "\(isPrivate ? 1 : 0)|\(historySig)|\(activeSiteName)|\(visibleSites.count)|\(activeSection.rawValue)|\(favorites.count)|\(latestFavTitle)"
 
         if !force && signature == lastDynamicPillDataSignature {
             return
@@ -2757,31 +2755,6 @@ public final class RootNavigationCoordinator: UIViewController,
             )
         )
 
-        // 5. Cloud & Netdisk Center card
-        let cloudSub: String
-        let cloudBadge: String
-        if loggedInDrives > 0 && mountedCount > 0 {
-            cloudSub = "已登录 \(loggedInDrives) 个网盘 · \(mountedCount) 个媒体库"
-            cloudBadge = "已登 \(loggedInDrives)"
-        } else if loggedInDrives > 0 {
-            cloudSub = "管理网盘 Cookie 与配置中心同步"
-            cloudBadge = "已登 \(loggedInDrives)"
-        } else if mountedCount > 0 {
-            cloudSub = "已挂载 \(mountedCount) 个个人媒体库"
-            cloudBadge = "\(mountedCount) 库"
-        } else {
-            cloudSub = "登录夸克 / UC / 阿里云盘"
-            cloudBadge = "去登录"
-        }
-        pill.updateCard(
-            .cloud,
-            content: MarcoDynamicPillCardContent(
-                title: "云盘中心",
-                subtitle: cloudSub,
-                badge: cloudBadge
-            )
-        )
-
         // 6. Favorites / Library card
         pill.updateCard(
             .favorites,
@@ -2825,7 +2798,7 @@ public final class RootNavigationCoordinator: UIViewController,
             selectSection(.home)
 
         case .cloud:
-            ConfigCenterViewController.presentSheet(from: self, store: AppStateStore.shared)
+            selectSection(.settings)
 
         case .favorites:
             handleDockMenuAction(.libraryFavorites)
