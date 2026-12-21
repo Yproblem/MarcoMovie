@@ -5,7 +5,7 @@ import MarcoIOSCore
 import UIKit
 
 /// Descriptor for a single segment inside the unified frosted top-right action capsule on
-/// Live (`直播`) and Library (`我的`) when Dynamic Pill mode is active.
+/// Library (`收藏`) when Dynamic Pill mode is active.
 public struct MarcoEditorialTopAction: Sendable {
     public let id: String
     public let title: String
@@ -31,19 +31,17 @@ public struct MarcoEditorialTopAction: Sendable {
 /// Persistent editorial top bar mounted on compact/bottom-dock devices when `IosBottomDockStyle.dynamicPill`
 /// is active — faithfully matching Android's `MobileEditorialChrome.PersistentTopBarView` in pure UIKit:
 ///
-/// - **Left**: Editorial 3-module tab strip (`发现 · 直播 · 我的`) with spring-gliding rounded underline
+/// - **Left**: Focused 4K tab strip (`4K影视 · 收藏`) with spring-gliding rounded underline
 ///   indicator + optional compact violet `隐私` exit chip when Privacy Space is unlocked.
-/// - **Right (Home)**: Borderless official `BrandHorizontalDark` / `BrandHorizontalLight` wordmark
-///   (tap opens consolidated Source / Depot / Config hub; long-press enters/exits Privacy Space).
-/// - **Right (Live / Library)**: Unified frosted pill action capsule matching the bottom Dynamic Pill material.
+/// - **Right (Home)**: `观影视频` wordmark (tap opens source management; long-press toggles Privacy Space).
+/// - **Right (Library)**: Unified frosted pill action capsule matching the bottom Dynamic Pill material.
 public final class MarcoEditorialTopBarView: UIView {
     public static let contentHeight: CGFloat = 46.0
-    public static let primarySections: [AppSection] = [.home, .live, .library]
+    public static let primarySections: [AppSection] = [.home, .library]
 
     private static let tabTitles: [AppSection: String] = [
-        .home: "发现",
-        .live: "直播",
-        .library: "我的",
+        .home: "4K影视",
+        .library: "收藏",
     ]
 
     // MARK: - Callbacks
@@ -84,6 +82,7 @@ public final class MarcoEditorialTopBarView: UIView {
     private let rightHostView = UIView()
     private let brandHubButton = UIButton(type: .custom)
     private let brandWordmarkImageView = UIImageView()
+    private let brandTitleLabel = UILabel()
 
     private let actionCapsuleView = UIView()
     private let actionCapsuleBlurView = UIVisualEffectView(effect: nil)
@@ -246,7 +245,7 @@ public final class MarcoEditorialTopBarView: UIView {
         brandHubButton.translatesAutoresizingMaskIntoConstraints = false
         brandHubButton.backgroundColor = .clear
         brandHubButton.accessibilityIdentifier = "marco.editorial_top_bar.brand_hub"
-        brandHubButton.accessibilityLabel = "Marco Movie 片源与配置"
+        brandHubButton.accessibilityLabel = "观影视频片源与配置"
         brandHubButton.accessibilityHint = "轻点打开片源与配置中心，长按切换隐私空间"
         brandHubButton.addTarget(self, action: #selector(handleBrandHubTapped), for: .touchUpInside)
         let brandLongPress = UILongPressGestureRecognizer(
@@ -257,7 +256,15 @@ public final class MarcoEditorialTopBarView: UIView {
         brandHubButton.addGestureRecognizer(brandLongPress)
         rightHostView.addSubview(brandHubButton)
 
+        brandTitleLabel.translatesAutoresizingMaskIntoConstraints = false
+        brandTitleLabel.text = "观影视频"
+        brandTitleLabel.font = UIFont.systemFont(ofSize: 16, weight: .bold)
+        brandTitleLabel.textAlignment = .right
+        brandTitleLabel.isUserInteractionEnabled = false
+        brandHubButton.addSubview(brandTitleLabel)
+
         brandWordmarkImageView.translatesAutoresizingMaskIntoConstraints = false
+        brandWordmarkImageView.isHidden = true
         brandWordmarkImageView.contentMode = .scaleAspectFit
         brandWordmarkImageView.isUserInteractionEnabled = false
         brandHubButton.addSubview(brandWordmarkImageView)
@@ -328,6 +335,10 @@ public final class MarcoEditorialTopBarView: UIView {
             brandWordmarkImageView.centerYAnchor.constraint(equalTo: brandHubButton.centerYAnchor),
             brandWordmarkImageView.heightAnchor.constraint(equalToConstant: 26),
             brandWordmarkImageView.widthAnchor.constraint(lessThanOrEqualToConstant: 136),
+            brandTitleLabel.leadingAnchor.constraint(greaterThanOrEqualTo: brandHubButton.leadingAnchor, constant: 4),
+            brandTitleLabel.trailingAnchor.constraint(equalTo: brandHubButton.trailingAnchor),
+            brandTitleLabel.centerYAnchor.constraint(equalTo: brandHubButton.centerYAnchor),
+            brandTitleLabel.heightAnchor.constraint(equalToConstant: 26),
 
             actionCapsuleView.trailingAnchor.constraint(equalTo: rightHostView.trailingAnchor),
             actionCapsuleView.leadingAnchor.constraint(greaterThanOrEqualTo: rightHostView.leadingAnchor),
@@ -581,6 +592,11 @@ public final class MarcoEditorialTopBarView: UIView {
                 btn.layer.shadowOffset = CGSize(width: 0, height: 1.0)
             }
             self.underlineIndicatorView.backgroundColor = barColor
+            self.brandTitleLabel.textColor = activeInk
+            self.brandTitleLabel.layer.shadowColor = UIColor.black.cgColor
+            self.brandTitleLabel.layer.shadowOpacity = heroTextShadowOpacity
+            self.brandTitleLabel.layer.shadowRadius = 4.0
+            self.brandTitleLabel.layer.shadowOffset = CGSize(width: 0, height: 1.0)
             self.brandWordmarkImageView.layer.shadowColor = UIColor.black.cgColor
             self.brandWordmarkImageView.layer.shadowOpacity = lightInkOnHero ? 0.42 : 0.0
             self.brandWordmarkImageView.layer.shadowRadius = 4.0
@@ -605,13 +621,9 @@ public final class MarcoEditorialTopBarView: UIView {
             applyColors()
         }
 
-        // Borderless brand wordmark artwork matching current surface luminance
-        let assetName = useLightArtwork ? "BrandHorizontalDark" : "BrandHorizontalLight"
-        if let lockup = UIImage(named: assetName)?.withRenderingMode(.alwaysOriginal) {
-            brandWordmarkImageView.image = lockup
-        } else {
-            brandWordmarkImageView.image = UIImage(named: "BrandLogoMark")?.withRenderingMode(.alwaysOriginal)
-        }
+        // Keep the product identity native and localized instead of showing the upstream Marco Movie artwork.
+        brandWordmarkImageView.image = nil
+        brandTitleLabel.textColor = activeInk
 
         // Unified frosted right action capsule polarity
         let scale = window?.screen.scale ?? UIScreen.main.scale

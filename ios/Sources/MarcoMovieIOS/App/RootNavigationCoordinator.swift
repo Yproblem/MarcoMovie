@@ -1290,7 +1290,7 @@ public final class RootNavigationCoordinator: UIViewController,
             pillBottomC,
         ])
 
-        // 1c. Mount Android-Aligned Persistent Editorial Top Bar for Dynamic Pill Mode (`发现 · 直播 · 我的` + Brand Hub)
+        // 1c. Mount Android-Aligned Persistent Editorial Top Bar for Dynamic Pill Mode (`4K影视 · 收藏` + 观影视频)
         let editorialBar = MarcoEditorialTopBarView()
         editorialBar.translatesAutoresizingMaskIntoConstraints = false
         editorialBar.isHidden = true
@@ -1323,7 +1323,7 @@ public final class RootNavigationCoordinator: UIViewController,
             editorialBar.trailingAnchor.constraint(equalTo: tabController.view.trailingAnchor),
         ])
 
-        // 1d. Horizontal blank-space swipe navigation (`发现 ↔ 直播 ↔ 我的`) in Dynamic Pill mode
+        // 1d. Horizontal blank-space swipe navigation (`4K影视 ↔ 收藏`) in Dynamic Pill mode
         let swipePan = UIPanGestureRecognizer(
             target: self,
             action: #selector(handleEditorialHorizontalSwipe(_:))
