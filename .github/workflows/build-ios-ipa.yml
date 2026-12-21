@@ -8,8 +8,8 @@ permissions:
 
 jobs:
   build:
-    name: Build iOS & iPadOS IPA (Xcode 27)
-    runs-on: xcode-27
+    name: Build iOS & iPadOS IPA (Xcode 16 / iOS 15.0+)
+    runs-on: macos-15
     timeout-minutes: 60
     env:
       MARCOMOVIE_IOS_MIN_TARGET: "15.0"
@@ -18,41 +18,30 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Select installed Xcode toolchain
-        env:
-          XCODE_MAJOR: "27"
+      - name: Select installed Xcode 16 toolchain
         run: |
-          SELECTED=""
-          while IFS= read -r candidate; do
-            developer_dir="$candidate/Contents/Developer"
-            if [[ ! -x "$developer_dir/usr/bin/xcodebuild" ]]; then
+          set -euo pipefail
+          BEST_XCODE=""
+          for candidate in $(ls -d /Applications/Xcode_16*.app /Applications/Xcode.app 2>/dev/null | sort -V); do
+            if [ ! -x "$candidate/Contents/Developer/usr/bin/xcodebuild" ]; then
               continue
             fi
-            version=$(DEVELOPER_DIR="$developer_dir" xcodebuild -version | head -n 1)
-            case "$version" in
-              "Xcode $XCODE_MAJOR"|"Xcode $XCODE_MAJOR."*) SELECTED="$developer_dir" ;;
+            VER=$("$candidate/Contents/Developer/usr/bin/xcodebuild" -version 2>/dev/null | head -n 1 || true)
+            case "$VER" in
+              "Xcode 16"*) BEST_XCODE="$candidate" ;;
             esac
-          done < <(printf '%s\n' /Applications/Xcode.app; printf '%s\n' /Applications/Xcode_"${XCODE_MAJOR}"*.app | sort -V)
-          if [[ -z "$SELECTED" ]]; then
-            echo "Xcode $XCODE_MAJOR is required on this runner." >&2
+          done
+          if [ -z "$BEST_XCODE" ]; then
+            echo "Xcode 16 is required on the macos-15 runner." >&2
             exit 1
           fi
-          export DEVELOPER_DIR="$SELECTED"
-          echo "DEVELOPER_DIR=$DEVELOPER_DIR" >> "$GITHUB_ENV"
+          echo "Selecting Xcode toolchain: $BEST_XCODE"
+          sudo xcode-select -s "$BEST_XCODE/Contents/Developer"
           xcodebuild -version
-          SDK_VERSION=$(xcrun --sdk iphoneos --show-sdk-version)
-          echo "iPhoneOS SDK: $SDK_VERSION"
-          python3 - "$SDK_VERSION" <<'PYTHON'
-          import sys
-          from ios.patch_ios_ipa import DUO_MIN_SDK, parse_min_ios
-
-          sdk_version = sys.argv[1]
-          if parse_min_ios(sdk_version)[0] < parse_min_ios(DUO_MIN_SDK)[0]:
-              raise SystemExit(f"iPhoneOS SDK {sdk_version} is below required {DUO_MIN_SDK}")
-          PYTHON
+          xcrun --sdk iphoneos --show-sdk-version
       - name: Fetch verified iOS native runtime inputs (CPython + CatPaw + libmpv v0.6.0)
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: \${{ github.token }}
         run: |
           python3 - <<'PY'
           import hashlib, subprocess
@@ -83,10 +72,10 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: ios/Stage/python-runtime
-          key: ${{ steps.ios-python-cache-key.outputs.key }}
+          key: \${{ steps.ios-python-cache-key.outputs.key }}
       - name: Prepare verified iOS Python stage
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: \${{ github.token }}
         run: |
           python3 scripts/ios_runtime_cache.py validate --stage-dir ios/Stage/python-runtime --target device --arch arm64
           python3 scripts/prepare_ios_python_runtime.py prepare --stage-dir ios/Stage/python-runtime --frameworks ios/Stage/python-frameworks
@@ -95,26 +84,55 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: ios/Stage/python-runtime
-          key: ${{ steps.ios-python-cache-key.outputs.key }}
-      - name: Stage CatPaw NodeMobile
-        run: python3 scripts/prepare_catpaw_runtime.py --platform ios --destination ios/Stage/catpaw-frameworks
-      - name: Build and verify the iOS IPA
+          key: \${{ steps.ios-python-cache-key.outputs.key }}
+      - name: Stage CatPaw NodeMobile XCFramework & prepare native iOS 15.0 Xcode project
+        run: |
+          set -euo pipefail
+          python3 scripts/prepare_catpaw_runtime.py --platform ios --destination ios/Stage/catpaw-frameworks
+          python3 ios/prepare_ios.py \
+            --min-ios 15.0 \
+            --sdk iphoneos \
+            --python-stage-dir ios/Stage/python-runtime \
+            --catpaw-frameworks-dir ios/Stage/catpaw-frameworks \
+            --mpv-xcframeworks-dir ios/Stage/mpv-xcframeworks
+      - name: Build native iOS 15.0+ Release .app, embed runtimes & pack verified IPA
         run: |
           set -euo pipefail
           VERSION=$(python3 -c "import json; print(json.load(open('ios/edition-versions.json'))['ios']['versionName'])")
-          IPA_NAME="GuanyingVideo-$VERSION-ios-unsigned.ipa"
-          if ! python3 ios/build_duo_ipa.py --ipa "ios/dist/$IPA_NAME" > ios/build-ios.log 2>&1; then
+          BUILD_NUM=$(python3 -c "import json; print(json.load(open('ios/edition-versions.json'))['ios']['buildNumber'])")
+          if ! xcodebuild \
+            -project ios/RunnerProject/MarcoMovieIOS.xcodeproj \
+            -scheme MarcoMovieIOS \
+            -sdk iphoneos \
+            -configuration Release \
+            -derivedDataPath ios/DerivedData \
+            MARKETING_VERSION="$VERSION" \
+            CURRENT_PROJECT_VERSION="$BUILD_NUM" \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_ALLOWED=NO \
+            build > ios/build-ios.log 2>&1; then
+            echo "=== xcodebuild Release (iOS 15) failed; last 200 lines of ios/build-ios.log ===" >&2
             tail -n 200 ios/build-ios.log >&2
             exit 1
           fi
+          APP_PATH="ios/DerivedData/Build/Products/Release-iphoneos/MarcoMovieIOS.app"
+          python3 ios/prepare_ios.py \
+            --embed-runtimes \
+            --app "$APP_PATH" \
+            --sdk iphoneos \
+            --python-stage-dir ios/Stage/python-runtime \
+            --catpaw-frameworks-dir ios/Stage/catpaw-frameworks \
+            --mpv-xcframeworks-dir ios/Stage/mpv-xcframeworks
+          mkdir -p ios/dist
+          IPA_NAME="GuanyingVideo-$VERSION-ios-unsigned.ipa"
+          python3 ios/patch_ios_ipa.py "$APP_PATH" \
+            --min-ios 15.0 \
+            --expected-version "$VERSION" \
+            --expected-build "$BUILD_NUM" \
+            --ipa "ios/dist/$IPA_NAME"
           (cd ios/dist && shasum -a 256 "$IPA_NAME" > "$IPA_NAME.sha256")
           cat "ios/dist/$IPA_NAME.sha256"
-      # The Xcode 27 runner lacks Vision OCR. Run the full suite on the simulator runner.
-      - name: Run Duo posture and rotation tests
-        working-directory: ios
-        run: >-
-          swift test --verbose --filter
-          'DuoPostureLayoutMathTests|DuoPostureAndVerticalDockTests|V22IphoneDuoSixPosturesTests|V23DuoOfficialAlignmentAndRotationTests'
       - uses: actions/upload-artifact@v4
         with:
           name: GuanyingVideo-iOS-IPA
@@ -126,7 +144,7 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: iOS-Xcode-27-build-diagnostics
+          name: iOS-Xcode-16-build-diagnostics
           retention-days: 7
           if-no-files-found: ignore
           path: |

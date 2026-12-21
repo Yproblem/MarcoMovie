@@ -34,6 +34,10 @@ class GuanyingVideoBuildTests(unittest.TestCase):
         self.assertIn("found.filter(\\.hasExplicit4KSourceLabel)", search)
         self.assertIn("for v in videos where v.hasExplicit4KSourceLabel", search)
 
+    def test_simulator_smoke_uses_the_renamed_bundle_identifier(self):
+        simulator = (ROOT / "run_ios_simulator_verify.py").read_text(encoding="utf-8")
+        self.assertIn('BUNDLE_ID = "com.yproblem.guanyingvideo"', simulator)
+
     def test_live_tv_is_not_a_primary_navigation_destination(self):
         nav = (SOURCES / "MarcoMovieIOS" / "App" / "RootNavigationCoordinator.swift").read_text(encoding="utf-8")
         dock = (SOURCES / "MarcoMovieIOS" / "DesignSystem" / "MarcoFloatingDockView.swift").read_text(encoding="utf-8")
