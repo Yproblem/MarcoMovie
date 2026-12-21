@@ -20,7 +20,7 @@ public enum AppSection: Int, CaseIterable, Hashable, Sendable {
         case .home: return "主页"
         case .discover: return "精选"
         case .search: return "搜索"
-        case .live: return "直播"
+        case .live: return "影视"
         case .library: return "我的"
         case .settings: return "设置"
         }
@@ -31,7 +31,7 @@ public enum AppSection: Int, CaseIterable, Hashable, Sendable {
         case .home: return "主页"
         case .discover: return "精选发现"
         case .search: return "搜索"
-        case .live: return "电视直播"
+        case .live: return "影视"
         case .library: return "我的"
         case .settings: return "设置"
         }
@@ -42,7 +42,7 @@ public enum AppSection: Int, CaseIterable, Hashable, Sendable {
         case .home: return "house"
         case .discover: return "sparkles"
         case .search: return "magnifyingglass"
-        case .live: return "play.tv"
+        case .live: return "film"
         case .library: return "person.crop.circle"
         case .settings: return "gearshape"
         }
@@ -53,7 +53,7 @@ public enum AppSection: Int, CaseIterable, Hashable, Sendable {
         case .home: return "house.fill"
         case .discover: return "sparkles"
         case .search: return "magnifyingglass"
-        case .live: return "play.tv.fill"
+        case .live: return "film.fill"
         case .library: return "person.crop.circle.fill"
         case .settings: return "gearshape.fill"
         }
@@ -61,17 +61,17 @@ public enum AppSection: Int, CaseIterable, Hashable, Sendable {
 
     /// Strictly 4 primary compact-width iPhone tabs (`主页 / 直播 / 我的 / 设置`).
     /// Search lives in the detached right circular glass button; `.discover` is a pushed route alias ONLY.
-    public static let compactTabs: [AppSection] = [.home, .live, .library, .settings]
+    public static let compactTabs: [AppSection] = [.home, .library, .settings]
 
     /// Primary iPad / iPhone Duo top floating Liquid Glass capsule tabs (`主页 / 直播 / 我的 / 设置`).
     /// Search lives in the paired sibling Liquid Glass pill inside `MarcoPadTopTabBarView`.
-    public static let padTopTabs: [AppSection] = [.home, .live, .library, .settings]
+    public static let padTopTabs: [AppSection] = [.home, .library, .settings]
 
     /// Alias of `padTopTabs` driving `MarcoPadTopTabBarView`.
-    public static let padTopBarItems: [AppSection] = [.home, .live, .library, .settings]
+    public static let padTopBarItems: [AppSection] = [.home, .library, .settings]
 
     /// Legacy compatibility array preserved for tests inspecting the 5 primary top-level destinations.
-    public static let regularSidebarItems: [AppSection] = [.home, .search, .live, .library, .settings]
+    public static let regularSidebarItems: [AppSection] = [.home, .search, .library, .settings]
 }
 
 // MARK: - Compact Floating Dock Ownership
@@ -648,7 +648,7 @@ public final class RootNavigationCoordinator: UIViewController,
     @objc private func shortcutSearch() { presentFloatingSearchOverlay() }
     @objc private func shortcutSettings() { selectSection(.settings) }
     @objc private func shortcutTab1() { selectSection(.home) }
-    @objc private func shortcutTab2() { selectSection(.live) }
+    @objc private func shortcutTab2() { selectSection(.library) }
     @objc private func shortcutTab3() { selectSection(.library) }
     @objc private func shortcutTab4() { selectSection(.settings) }
 
@@ -1018,7 +1018,7 @@ public final class RootNavigationCoordinator: UIViewController,
         case "search":
             pushSearch(query: nil, animated: false)
         case "live":
-            selectSection(.live)
+            selectSection(.home)
         case "library":
             selectSection(.library)
         case "settings":
@@ -3050,7 +3050,7 @@ public final class RootNavigationCoordinator: UIViewController,
         case .search:
             page = SearchViewController(store: store, initialQuery: nil)
         case .live:
-            page = LiveTvViewController(store: store)
+            page = HomeViewController(store: store)
         case .library:
             page = LibraryViewController(store: store)
         case .settings:
