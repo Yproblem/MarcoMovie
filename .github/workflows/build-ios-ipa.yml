@@ -41,7 +41,7 @@ jobs:
           xcrun --sdk iphoneos --show-sdk-version
       - name: Fetch verified iOS native runtime inputs (CPython + CatPaw + libmpv v0.6.0)
         env:
-          GH_TOKEN: \${{ github.token }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           python3 - <<'PY'
           import hashlib, subprocess
@@ -72,10 +72,10 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: ios/Stage/python-runtime
-          key: \${{ steps.ios-python-cache-key.outputs.key }}
+          key: ${{ steps.ios-python-cache-key.outputs.key }}
       - name: Prepare verified iOS Python stage
         env:
-          GH_TOKEN: \${{ github.token }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           python3 scripts/ios_runtime_cache.py validate --stage-dir ios/Stage/python-runtime --target device --arch arm64
           python3 scripts/prepare_ios_python_runtime.py prepare --stage-dir ios/Stage/python-runtime --frameworks ios/Stage/python-frameworks
@@ -84,7 +84,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: ios/Stage/python-runtime
-          key: \${{ steps.ios-python-cache-key.outputs.key }}
+          key: ${{ steps.ios-python-cache-key.outputs.key }}
       - name: Stage CatPaw NodeMobile XCFramework & prepare native iOS 15.0 Xcode project
         run: |
           set -euo pipefail
