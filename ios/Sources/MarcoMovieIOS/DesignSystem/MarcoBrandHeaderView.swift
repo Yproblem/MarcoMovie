@@ -53,7 +53,7 @@ public final class MarcoBrandHeaderView: UIView {
     // MARK: - Testing Hooks
 
     public var usesOfficialBrandLockupForTesting: Bool {
-        !brandLockupImageView.isHidden && brandLockupImageView.image != nil
+        !brandTitleLabel.isHidden && brandTitleLabel.text == "观影视频"
     }
 
     public var activeBrandAssetNameForTesting: String {
@@ -79,6 +79,7 @@ public final class MarcoBrandHeaderView: UIView {
     private let logoStack = UIStackView()
     private let brandLockupImageView = UIImageView()
     private let logoImageView = UIImageView()
+    private let brandTitleLabel = UILabel()
 
     private let privacyPillView = UIView()
     private let privacyGradientLayer = CAGradientLayer()
@@ -165,7 +166,7 @@ public final class MarcoBrandHeaderView: UIView {
 
         logoStack.translatesAutoresizingMaskIntoConstraints = false
         logoStack.axis = .horizontal
-        logoStack.spacing = 0
+        logoStack.spacing = 7
         logoStack.alignment = .center
         logoStack.clipsToBounds = false
         logoStack.isUserInteractionEnabled = false
@@ -181,17 +182,26 @@ public final class MarcoBrandHeaderView: UIView {
         brandLockupHeightConstraint.priority = .defaultHigh
 
         logoImageView.translatesAutoresizingMaskIntoConstraints = false
-        logoImageView.image = UIImage(named: "BrandLogoMark")?.withRenderingMode(.alwaysOriginal)
-            ?? MarcoSymbols.image("film.fill", pointSize: 28, weight: .semibold, hierarchicalColor: MarcoColors.accentTint)
+        logoImageView.image = UIImage(systemName: "film.fill")?.withRenderingMode(.alwaysTemplate)
+        logoImageView.tintColor = MarcoColors.accentTint
         logoImageView.contentMode = .scaleAspectFit
         logoImageView.clipsToBounds = false
         logoImageView.isUserInteractionEnabled = false
-        logoImageView.isHidden = true
+        logoImageView.isHidden = false
+
+        brandTitleLabel.translatesAutoresizingMaskIntoConstraints = false
+        brandTitleLabel.text = "观影视频"
+        brandTitleLabel.font = UIFont.systemFont(ofSize: 18, weight: .bold)
+        brandTitleLabel.textColor = MarcoColors.primaryText
+        brandTitleLabel.numberOfLines = 1
+        brandTitleLabel.isUserInteractionEnabled = false
         logoWidthConstraint = logoImageView.widthAnchor.constraint(equalToConstant: 44)
         logoHeightConstraint = logoImageView.heightAnchor.constraint(equalToConstant: 44)
 
         logoStack.addArrangedSubview(brandLockupImageView)
         logoStack.addArrangedSubview(logoImageView)
+        logoStack.addArrangedSubview(brandTitleLabel)
+        brandLockupImageView.isHidden = true
 
         // Privacy Space unlocked exit pill (#7C3AED -> #4F46E5) — hidden unless unlocked.
         privacyPillView.translatesAutoresizingMaskIntoConstraints = false
@@ -346,38 +356,22 @@ public final class MarcoBrandHeaderView: UIView {
     }
 
     private func applyInkAppearance() {
-        let unlocked = AppStateStore.shared.isPrivacySpaceUnlocked
-        let wantsHorizontalLockup = showsWordmark && !(compact && unlocked)
         let useLight = forceLightInk || traitCollection.userInterfaceStyle == .dark
-        let assetName = useLight ? "BrandHorizontalDark" : "BrandHorizontalLight"
-
-        if wantsHorizontalLockup, let lockupImage = UIImage(named: assetName)?.withRenderingMode(.alwaysOriginal) {
-            if activeBrandAssetName != assetName || brandLockupImageView.image == nil {
-                brandLockupImageView.image = lockupImage
-            }
-            if brandLockupImageView.isHidden {
-                brandLockupImageView.isHidden = false
-            }
-            if !logoImageView.isHidden {
-                logoImageView.isHidden = true
-            }
-            activeBrandAssetName = assetName
-        } else {
-            if !brandLockupImageView.isHidden {
-                brandLockupImageView.isHidden = true
-            }
-            if logoImageView.isHidden {
-                logoImageView.isHidden = false
-            }
-            activeBrandAssetName = "BrandLogoMark"
-        }
+        brandLockupImageView.isHidden = true
+        logoImageView.isHidden = false
+        logoImageView.image = UIImage(systemName: "film.fill")?.withRenderingMode(.alwaysTemplate)
+        logoImageView.tintColor = useLight ? .white : MarcoColors.accentTint
+        brandTitleLabel.text = "观影视频"
+        brandTitleLabel.textColor = useLight ? .white : MarcoColors.primaryText.resolvedColor(with: traitCollection)
+        brandTitleLabel.font = UIFont.systemFont(ofSize: compact ? 16.5 : 18.0, weight: .bold)
+        activeBrandAssetName = "GuanyingVideo"
 
         if forceLightInk {
             if brandLockupImageView.layer.shadowOpacity < 0.50 {
-                brandLockupImageView.layer.shadowColor = UIColor.black.cgColor
-                brandLockupImageView.layer.shadowOpacity = 0.52
-                brandLockupImageView.layer.shadowRadius = 7
-                brandLockupImageView.layer.shadowOffset = CGSize(width: 0, height: 1)
+                brandTitleLabel.layer.shadowColor = UIColor.black.cgColor
+                brandTitleLabel.layer.shadowOpacity = 0.52
+                brandTitleLabel.layer.shadowRadius = 7
+                brandTitleLabel.layer.shadowOffset = CGSize(width: 0, height: 1)
             }
         } else {
             if brandLockupImageView.layer.shadowOpacity > 0.001 {

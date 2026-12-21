@@ -59,19 +59,18 @@ public enum AppSection: Int, CaseIterable, Hashable, Sendable {
         }
     }
 
-    /// Three primary compact-width iPhone tabs (`主页 / 我的 / 设置`); search remains a dedicated button.
-    /// Search lives in the detached right circular glass button; `.discover` is a pushed route alias ONLY.
+    /// Compact iPhone tabs remain on the bottom dock; search stays a dedicated button.
     public static let compactTabs: [AppSection] = [.home, .library, .settings]
 
-    /// Primary iPad / iPhone Duo top floating Liquid Glass capsule tabs (`主页 / 我的 / 设置`).
-    /// Search lives in the paired sibling Liquid Glass pill inside `MarcoPadTopTabBarView`.
-    public static let padTopTabs: [AppSection] = [.home, .library, .settings]
+    /// iPad top capsule exposes the 4K catalog, recommendations, library and settings.
+    /// Search lives in the paired sibling Liquid Glass pill.
+    public static let padTopTabs: [AppSection] = [.home, .discover, .library, .settings]
 
     /// Alias of `padTopTabs` driving `MarcoPadTopTabBarView`.
-    public static let padTopBarItems: [AppSection] = [.home, .library, .settings]
+    public static let padTopBarItems: [AppSection] = [.home, .discover, .library, .settings]
 
-    /// Sidebar destinations without the removed live-TV entry.
-    public static let regularSidebarItems: [AppSection] = [.home, .search, .library, .settings]
+    /// Sidebar destinations for the 4K catalog, recommendations, search, library and settings.
+    public static let regularSidebarItems: [AppSection] = [.home, .discover, .search, .library, .settings]
 }
 
 // MARK: - Compact Floating Dock Ownership
@@ -2366,8 +2365,8 @@ public final class RootNavigationCoordinator: UIViewController,
             bar.applyDuoHeaderLayout(isDuo: false)
         }
 
-        let visualSection: AppSection = (activeSection == .discover) ? .home : activeSection
-        let isEditorialPrimaryTab = (visualSection == .home || visualSection == .library)
+        let visualSection = activeSection
+        let isEditorialPrimaryTab = (visualSection == .home || visualSection == .discover || visualSection == .library)
         let shouldHide = !useDynamicPill || isHiddenNow || !isEditorialPrimaryTab
 
         bar.refreshPrivacyBadge()
@@ -2414,6 +2413,9 @@ public final class RootNavigationCoordinator: UIViewController,
             } else if visualSection == .home {
                 bar.setOverDarkHero(homeEditorialOverDarkHero, animated: animated)
                 bar.setContentScrolled(homeEditorialScrolled, animated: animated)
+            } else if visualSection == .discover {
+                bar.setOverDarkHero(true, animated: animated)
+                bar.setContentScrolled(false, animated: animated)
             }
 
             if let hostView = rootTabBarController?.view {
@@ -3008,12 +3010,11 @@ public final class RootNavigationCoordinator: UIViewController,
         return sectionNavControllers[activeSection] ?? sectionNavControllers[.home]
     }
 
-    // MARK: - Editorial Blank-Space Horizontal Swipe Navigation (`发现 ↔ 直播 ↔ 我的`)
+    // MARK: - Editorial Blank-Space Horizontal Swipe Navigation (`4K影视 ↔ 推荐 ↔ 收藏`)
 
     private func editorialSwipeTargetSection(from current: AppSection, deltaX: CGFloat) -> AppSection? {
-        let normalized: AppSection = (current == .discover) ? .home : current
         let order = MarcoEditorialTopBarView.primarySections
-        guard let idx = order.firstIndex(of: normalized) else { return nil }
+        guard let idx = order.firstIndex(of: current) else { return nil }
         if deltaX < 0, idx + 1 < order.count {
             return order[idx + 1]
         }

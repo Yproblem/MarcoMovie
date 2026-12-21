@@ -31,16 +31,17 @@ public struct MarcoEditorialTopAction: Sendable {
 /// Persistent editorial top bar mounted on compact/bottom-dock devices when `IosBottomDockStyle.dynamicPill`
 /// is active — faithfully matching Android's `MobileEditorialChrome.PersistentTopBarView` in pure UIKit:
 ///
-/// - **Left**: Focused 4K tab strip (`4K影视 · 收藏`) with spring-gliding rounded underline
+/// - **Left**: Focused 4K tab strip (`4K影视 · 推荐 · 收藏`) with spring-gliding rounded underline
 ///   indicator + optional compact violet `隐私` exit chip when Privacy Space is unlocked.
 /// - **Right (Home)**: `观影视频` wordmark (tap opens source management; long-press toggles Privacy Space).
 /// - **Right (Library)**: Unified frosted pill action capsule matching the bottom Dynamic Pill material.
 public final class MarcoEditorialTopBarView: UIView {
     public static let contentHeight: CGFloat = 46.0
-    public static let primarySections: [AppSection] = [.home, .library]
+    public static let primarySections: [AppSection] = [.home, .discover, .library]
 
     private static let tabTitles: [AppSection: String] = [
         .home: "4K影视",
+        .discover: "推荐",
         .library: "收藏",
     ]
 
@@ -426,9 +427,8 @@ public final class MarcoEditorialTopBarView: UIView {
     }
 
     public func setSelectedSection(_ section: AppSection, animated: Bool) {
-        let normalized: AppSection = (section == .discover) ? .home : section
-        guard let idx = Self.primarySections.firstIndex(of: normalized) else { return }
-        selectedSection = normalized
+        guard let idx = Self.primarySections.firstIndex(of: section) else { return }
+        selectedSection = section
 
         indicatorCenterXConstraint?.isActive = false
         let nextCenter = underlineIndicatorView.centerXAnchor.constraint(

@@ -10714,6 +10714,7 @@ public final class HomeViewController: UIViewController,
 
     private func applySnapshot() {
         let prefs = store.storage.preferences()
+        let isGuanyingVideoBuild = Bundle.main.bundleIdentifier == "com.yproblem.guanyingvideo"
         let hidden = Set(prefs.homeSectionHidden)
         var snapshot = NSDiffableDataSourceSnapshot<SectionKind, HomeItem>()
 
@@ -10731,7 +10732,7 @@ public final class HomeViewController: UIViewController,
         } else if isPrivacyEmptyWithoutSources && !prefs.showCuratedDiscovery {
             resolvedSlides = []
             heroSlidesAreCuratedFallback = false
-        } else if prefs.showCuratedDiscovery {
+        } else if prefs.showCuratedDiscovery && !isGuanyingVideoBuild {
             resolvedSlides = Self.deduplicateVideos(Array(curatedItems(for: "weekly_trending").prefix(6)))
             heroSlidesAreCuratedFallback = !resolvedSlides.isEmpty
         } else {
@@ -10802,14 +10803,14 @@ public final class HomeViewController: UIViewController,
                 snapshot.appendItems(dedupedHist.prefix(12).map { .history($0) }, toSection: .continueWatching)
 
             case "disc_widescreen_radar":
-                guard prefs.showCuratedDiscovery && isViewingAllCategory else { return }
+                guard !isGuanyingVideoBuild && prefs.showCuratedDiscovery && isViewingAllCategory else { return }
                 let items = Self.deduplicateVideos(Array(curatedItems(for: "weekly_trending").prefix(10)))
                 guard !items.isEmpty else { return }
                 snapshot.appendSections([.curatedWidescreenRadar])
                 snapshot.appendItems(items.map { .radarVideo($0) }, toSection: .curatedWidescreenRadar)
 
             case "disc_editorial_picks":
-                guard prefs.showCuratedDiscovery && isViewingAllCategory else { return }
+                guard !isGuanyingVideoBuild && prefs.showCuratedDiscovery && isViewingAllCategory else { return }
                 let cards: [CuratedCardSpec] = [
                     CuratedCardSpec(id: "ed_variety", presetId: "cn_variety", title: "当月欢笑 · 热门综艺", subtitle: "真人秀与下饭口碑综艺", badge: "月度特辑", accentHex: 0x6E56CF, contentFingerprint: curatedContentFingerprint(for: "cn_variety")),
                     CuratedCardSpec(id: "ed_drama", presetId: "cn_hot", title: "当月热追 · 精选剧集", subtitle: "华语口碑新作实时榜单", badge: "热播推荐", accentHex: 0x2B6F68, contentFingerprint: curatedContentFingerprint(for: "cn_hot")),
@@ -10820,7 +10821,7 @@ public final class HomeViewController: UIViewController,
                 snapshot.appendItems(cards.map { .editorialCard($0) }, toSection: .curatedEditorialPicks)
 
             case "disc_hot_stream":
-                guard prefs.showCuratedDiscovery && isViewingAllCategory else { return }
+                guard !isGuanyingVideoBuild && prefs.showCuratedDiscovery && isViewingAllCategory else { return }
                 let items = Self.deduplicateVideos(Array(curatedItems(for: "cn_hot").prefix(12)))
                 guard !items.isEmpty else { return }
                 snapshot.appendSections([.curatedHotStream])
@@ -10830,7 +10831,7 @@ public final class HomeViewController: UIViewController,
                 )
 
             case "disc_mood_capsules":
-                guard prefs.showCuratedDiscovery && isViewingAllCategory else { return }
+                guard !isGuanyingVideoBuild && prefs.showCuratedDiscovery && isViewingAllCategory else { return }
                 let moods: [CuratedCardSpec] = [
                     CuratedCardSpec(id: "mood_relax", presetId: "disney", title: "轻松解压", subtitle: "治愈合家欢", badge: "灵感", accentHex: 0x1D6BFF, contentFingerprint: curatedContentFingerprint(for: "disney")),
                     CuratedCardSpec(id: "mood_drama", presetId: "cn_hot", title: "高能热剧", subtitle: "连载追更中", badge: "灵感", accentHex: 0xFF5E3A, contentFingerprint: curatedContentFingerprint(for: "cn_hot")),
@@ -10843,7 +10844,7 @@ public final class HomeViewController: UIViewController,
                 snapshot.appendItems(moods.map { .moodCapsule($0) }, toSection: .curatedMoodCapsules)
 
             case "disc_studio_galleries":
-                guard prefs.showCuratedDiscovery && isViewingAllCategory else { return }
+                guard !isGuanyingVideoBuild && prefs.showCuratedDiscovery && isViewingAllCategory else { return }
                 let studios: [CuratedCardSpec] = [
                     CuratedCardSpec(id: "studio_disney", presetId: "disney", title: "迪士尼 · 皮克斯", subtitle: "奇幻动画与合家欢经典", badge: "DISNEY", accentHex: 0x1D6BFF, contentFingerprint: curatedContentFingerprint(for: "disney")),
                     CuratedCardSpec(id: "studio_marvel", presetId: "marvel", title: "漫威宇宙", subtitle: "超级英雄史诗与联动剧集", badge: "MARVEL", accentHex: 0xC62128, contentFingerprint: curatedContentFingerprint(for: "marvel")),
@@ -10853,7 +10854,7 @@ public final class HomeViewController: UIViewController,
                 snapshot.appendItems(studios.map { .studioCard($0) }, toSection: .curatedStudioGalleries)
 
             case "disc_poster_mosaics":
-                guard prefs.showCuratedDiscovery && isViewingAllCategory else { return }
+                guard !isGuanyingVideoBuild && prefs.showCuratedDiscovery && isViewingAllCategory else { return }
                 let mosaics: [CuratedCardSpec] = [
                     CuratedCardSpec(id: "mos_douban", presetId: "douban_top", title: "高分殿堂", subtitle: "影迷严选年度口碑佳作", badge: "典藏", accentHex: 0x00B51D, contentFingerprint: curatedContentFingerprint(for: "douban_top")),
                     CuratedCardSpec(id: "mos_rt", presetId: "rotten_tomatoes", title: "口碑新片", subtitle: "全球影评新鲜直击", badge: "典藏", accentHex: 0xFA320A, contentFingerprint: curatedContentFingerprint(for: "rotten_tomatoes")),

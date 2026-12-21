@@ -25,15 +25,15 @@ public final class MarcoPadTopTabBarView: UIView, UIPointerInteractionDelegate {
     private static let tabSpecs: [TabSpec] = [
         TabSpec(
             section: .home,
-            title: "主页",
+            title: "4K影视",
             symbolName: "house.fill",
             accessibilityIdentifier: "marco.pad_nav.tab.home"
         ),
         TabSpec(
-            section: .live,
-            title: "直播",
-            symbolName: "tv.fill",
-            accessibilityIdentifier: "marco.pad_nav.tab.live"
+            section: .discover,
+            title: "推荐",
+            symbolName: "sparkles",
+            accessibilityIdentifier: "guanying.pad_nav.tab.discover"
         ),
         TabSpec(
             section: .library,

@@ -5759,8 +5759,12 @@ public final class CuratedPosterWallViewController: UIViewController, UIGestureR
             raw = CuratedDiscoveryService.modules.first?.seedItems ?? []
             #endif
         }
+        let isGuanyingVideoBuild = Bundle.main.bundleIdentifier == "com.yproblem.guanyingvideo"
         var seen = Set<String>()
-        return raw.filter { seen.insert($0.id).inserted }
+        return raw.filter { video in
+            guard seen.insert(video.id).inserted else { return false }
+            return !isGuanyingVideoBuild || video.hasExplicit4KSourceLabel
+        }
     }
 
     // MARK: - Actions & Stage-1 Video Detail Navigation
