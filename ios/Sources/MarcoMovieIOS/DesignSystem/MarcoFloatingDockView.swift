@@ -900,7 +900,6 @@ private final class MarcoLiquidTabCapsuleView: UIView, UIContextMenuInteractionD
 
         let specs: [(AppSection, String)] = [
             (.home, "marco.dock.tab.home"),
-            (.live, "marco.dock.tab.live"),
             (.library, "marco.dock.tab.library"),
             (.settings, "marco.dock.tab.settings"),
         ]
