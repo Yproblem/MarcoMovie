@@ -1563,7 +1563,7 @@ public final class MarcoDynamicPillDockView: UIView, UIPointerInteractionDelegat
         if animated && !UIAccessibility.isReduceMotionEnabled {
             performPeelAndTuck(direction: CGPoint(x: 0, y: -1), startOffset: .zero)
         } else {
-            frontCard = frontCard.next
+            frontCard = nextVisibleKind(after: frontCard)
             syncVisibleCards()
             triggerBrandHintIfNeeded()
         }
@@ -2827,7 +2827,7 @@ public final class MarcoDynamicPillDockView: UIView, UIPointerInteractionDelegat
             flyingCardView.applyBrandHintVisual(alpha: 0.0)
         }
         // Prepare bottom slot with upcoming 3rd card so rising deck reveals cleanly
-        let upcomingRear2 = frontCard.next.next.next
+        let upcomingRear2 = nextVisibleKind(after: nextVisibleKind(after: nextVisibleKind(after: frontCard)))
         let cUpcoming = cardContents[upcomingRear2]
             ?? MarcoDynamicPillCardContent(title: upcomingRear2.displayName, subtitle: "")
         rearCard3View.configure(kind: upcomingRear2, content: cUpcoming, darkOverride: dark, shadowStrength: 0.18)
@@ -2893,7 +2893,7 @@ public final class MarcoDynamicPillDockView: UIView, UIPointerInteractionDelegat
             finishTuckImmediatelyIfNeeded()
         }
         let outgoing = frontCard
-        let nextKind = outgoing.next
+        let nextKind = nextVisibleKind(after: outgoing)
 
         if UIAccessibility.isReduceMotionEnabled || window == nil {
             stopTuckDisplayLink()
