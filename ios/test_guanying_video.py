@@ -50,6 +50,14 @@ class GuanyingVideoBuildTests(unittest.TestCase):
         self.assertNotIn('(.live, "marco.dock.tab.live")', dock)
         self.assertIn("DynamicPillCardKind.allCases.filter { $0 != .live && $0 != .cloud }", pill)
 
+        editorial = (SOURCES / "MarcoMovieIOS" / "DesignSystem" / "MarcoEditorialTopBarView.swift").read_text(encoding="utf-8")
+        self.assertIn("public static let primarySections: [AppSection] = [.home, .library]", editorial)
+        self.assertIn('.home: "4K影视"', editorial)
+        self.assertIn('.library: "收藏"', editorial)
+        self.assertIn('brandTitleLabel.text = "观影视频"', editorial)
+        self.assertNotIn('"发现",', editorial)
+        self.assertNotIn('"直播",', editorial)
+
 
 if __name__ == "__main__":
     unittest.main()

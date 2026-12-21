@@ -62,7 +62,7 @@ public final class MarcoEditorialTopBarView: UIView {
     public var tabButtonsForTesting: [UIButton] { tabButtons }
     public var brandHubContainerForTesting: UIView { brandHubButton }
     public var usesBorderlessBrandWordmarkForTesting: Bool {
-        !brandHubButton.isHidden && brandWordmarkImageView.image != nil
+        !brandHubButton.isHidden && !brandTitleLabel.isHidden && brandTitleLabel.text == "观影视频"
     }
 
     // MARK: - Subviews
