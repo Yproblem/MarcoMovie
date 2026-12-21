@@ -19,10 +19,10 @@ permissions:
   contents: read
 
 concurrency:
-  # Each push gets an isolated run group so a runner-starved older queue
-  # cannot hold the latest 4K app verification hostage.
-  group: ${{ github.workflow }}-${{ github.ref }}-${{ github.run_id }}
-  cancel-in-progress: false
+  # Keep only the latest verification run for this feature branch.
+  # New pushes cancel stale queued/running macOS jobs before they consume runner capacity.
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   verify-ios-offline:
