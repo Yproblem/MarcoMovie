@@ -102,7 +102,7 @@ jobs:
         run: |
           set -euo pipefail
           VERSION=$(python3 -c "import json; print(json.load(open('ios/edition-versions.json'))['ios']['versionName'])")
-          IPA_NAME="MarcoMovie-$VERSION-ios-unsigned.ipa"
+          IPA_NAME="GuanyingVideo-$VERSION-ios-unsigned.ipa"
           if ! python3 ios/build_duo_ipa.py --ipa "ios/dist/$IPA_NAME" > ios/build-ios.log 2>&1; then
             tail -n 200 ios/build-ios.log >&2
             exit 1
@@ -117,10 +117,10 @@ jobs:
           'DuoPostureLayoutMathTests|DuoPostureAndVerticalDockTests|V22IphoneDuoSixPosturesTests|V23DuoOfficialAlignmentAndRotationTests'
       - uses: actions/upload-artifact@v4
         with:
-          name: MarcoMovie-iOS-iPadOS-IPA
+          name: GuanyingVideo-iOS-IPA
           if-no-files-found: error
           path: |
-            ios/dist/MarcoMovie-*-ios-unsigned.ipa
+            ios/dist/GuanyingVideo-*-ios-unsigned.ipa
             ios/dist/MarcoMovie-*-ios-unsigned.ipa.sha256
       - name: Retain iOS build diagnostics on failure
         if: failure()
