@@ -42,7 +42,7 @@ class GuanyingVideoBuildTests(unittest.TestCase):
         self.assertIn("public static let padTopTabs: [AppSection] = [.home, .library, .settings]", nav)
         self.assertIn("public static let regularSidebarItems: [AppSection] = [.home, .search, .library, .settings]", nav)
         self.assertNotIn('(.live, "marco.dock.tab.live")', dock)
-        self.assertIn("DynamicPillCardKind.allCases.filter { $0 != .live }", pill)
+        self.assertIn("DynamicPillCardKind.allCases.filter { $0 != .live && $0 != .cloud }", pill)
 
 
 if __name__ == "__main__":
