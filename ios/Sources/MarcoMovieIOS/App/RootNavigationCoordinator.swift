@@ -59,18 +59,18 @@ public enum AppSection: Int, CaseIterable, Hashable, Sendable {
         }
     }
 
-    /// Strictly 4 primary compact-width iPhone tabs (`主页 / 直播 / 我的 / 设置`).
+    /// Three primary compact-width iPhone tabs (`主页 / 我的 / 设置`); search remains a dedicated button.
     /// Search lives in the detached right circular glass button; `.discover` is a pushed route alias ONLY.
     public static let compactTabs: [AppSection] = [.home, .library, .settings]
 
-    /// Primary iPad / iPhone Duo top floating Liquid Glass capsule tabs (`主页 / 直播 / 我的 / 设置`).
+    /// Primary iPad / iPhone Duo top floating Liquid Glass capsule tabs (`主页 / 我的 / 设置`).
     /// Search lives in the paired sibling Liquid Glass pill inside `MarcoPadTopTabBarView`.
     public static let padTopTabs: [AppSection] = [.home, .library, .settings]
 
     /// Alias of `padTopTabs` driving `MarcoPadTopTabBarView`.
     public static let padTopBarItems: [AppSection] = [.home, .library, .settings]
 
-    /// Legacy compatibility array preserved for tests inspecting the 5 primary top-level destinations.
+    /// Sidebar destinations without the removed live-TV entry.
     public static let regularSidebarItems: [AppSection] = [.home, .search, .library, .settings]
 }
 
