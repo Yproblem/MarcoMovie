@@ -319,7 +319,7 @@ private final class MarcoTactilePillCardView: UIView {
     private let progressFillView = UIView()
 
     private(set) var kind: DynamicPillCardKind = .brand
-    private var content = MarcoDynamicPillCardContent(title: "Marco Movie", subtitle: "点击回到首页顶部")
+    private var content = MarcoDynamicPillCardContent(title: "观影视频", subtitle: "点击回到首页顶部")
     private var brandHintPresence: CGFloat = 0.0
     private var isCompactMetrics: Bool = false
     private var overrideDarkAppearance: Bool?
@@ -352,7 +352,7 @@ private final class MarcoTactilePillCardView: UIView {
 
         brandFallbackLabel.font = UIFont.systemFont(ofSize: 15.5, weight: .bold)
         brandFallbackLabel.textAlignment = .center
-        brandFallbackLabel.text = "Marco Movie"
+        brandFallbackLabel.text = "观影视频"
         brandFallbackLabel.isHidden = true
         host.addSubview(brandFallbackLabel)
 
@@ -1429,7 +1429,7 @@ private final class MarcoDynamicPillArcFanOverlay: UIView {
 /// ceramic/gemstone card deck craftsmanship in pure Core Animation, augmented with:
 /// 1. 360-degree omni-directional peel-and-tuck stacked card physics (`DynamicPillDeckMath`).
 /// 2. Long-press macOS Dock-style curved semi-arc fan-out showcase (`MarcoDynamicPillArcFanOverlay`).
-/// 3. Scroll-down morph into a sleek centered slim `Logo + Marco Movie` capsule that springs back
+/// 3. Scroll-down morph into a sleek centered slim `Logo + 观影视频` capsule that springs back
 ///    to the full Dynamic Pill when scrolling stops.
 public final class MarcoDynamicPillDockView: UIView, UIPointerInteractionDelegate, UIGestureRecognizerDelegate {
     public static let expandedHeight: CGFloat = 64.0
@@ -1868,7 +1868,7 @@ public final class MarcoDynamicPillDockView: UIView, UIPointerInteractionDelegat
         slimBrandButton.alpha = 0
         slimBrandButton.isHidden = true
         slimBrandButton.accessibilityIdentifier = "marco.dynamic_pill.slim_brand"
-        slimBrandButton.accessibilityLabel = "Marco Movie，轻点回到首页顶部"
+        slimBrandButton.accessibilityLabel = "观影视频，轻点回到首页顶部"
         slimBrandButton.addTarget(self, action: #selector(handleSlimBrandTapped), for: .touchUpInside)
         addSubview(slimBrandButton)
 
