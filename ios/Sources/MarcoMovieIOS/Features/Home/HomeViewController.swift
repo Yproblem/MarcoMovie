@@ -10461,10 +10461,10 @@ public final class HomeViewController: UIViewController,
             categories = SimulatorDemoFixtures.categories
             filtersByCategory = [:]
             if selectedCategoryId.isEmpty { selectedCategoryId = "all" }
-            catalogVideos = SimulatorDemoFixtures.videos
-            siteHeroSlides = Array(SimulatorDemoFixtures.videos.prefix(6))
+            catalogVideos = Self.deduplicateVideos(SimulatorDemoFixtures.videos)
+            siteHeroSlides = Array(catalogVideos.prefix(6))
             heroDataVersion &+= 1
-            store.activeSiteHomeVideos = SimulatorDemoFixtures.videos
+            store.activeSiteHomeVideos = catalogVideos
             catalogLoadState = .loaded
             hydrateCuratedDiscovery(forceRefresh: false)
             endPullRefresh()
@@ -10609,7 +10609,7 @@ public final class HomeViewController: UIViewController,
             if categoryId == "all" || categoryId.isEmpty {
                 catalogVideos = SimulatorDemoFixtures.videos
             } else {
-                catalogVideos = SimulatorDemoFixtures.videos.filter { video in
+                catalogVideos = Self.deduplicateVideos(SimulatorDemoFixtures.videos).filter { video in
                     switch categoryId {
                     case "movie": return !video.tag.contains("剧集") && !video.tag.contains("纪录片") && !video.tag.contains("动画")
                     case "series": return video.tag.contains("剧集")
@@ -10701,7 +10701,7 @@ public final class HomeViewController: UIViewController,
         var seen = Set<String>()
         var out: [CmsVideo] = []
         out.reserveCapacity(videos.count)
-        for v in videos {
+        for v in videos where v.hasExplicit4KSourceLabel {
             if seen.insert(v.id).inserted {
                 out.append(v)
             }
