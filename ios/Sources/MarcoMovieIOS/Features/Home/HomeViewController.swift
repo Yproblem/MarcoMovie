@@ -10435,15 +10435,16 @@ public final class HomeViewController: UIViewController,
         filtersByCategory = payload.filters
         selectedCategoryId = ""
         activeFilters.removeAll()
-        catalogVideos = videos
-        let heroCandidates = videos.filter { $0.tag != ExternalMediaLibraryDispatcher.folderTag }
+        let fourKVideos = Self.deduplicateVideos(videos)
+        catalogVideos = fourKVideos
+        let heroCandidates = fourKVideos.filter { $0.tag != ExternalMediaLibraryDispatcher.folderTag }
         siteHeroSlides = Array(heroCandidates.prefix(6))
         heroDataVersion &+= 1
         currentPage = payload.listing.page
         pageCount = payload.listing.pageCount
-        // Cache home videos so Search zero-state (`本源热播`) is always populated immediately.
-        store.activeSiteHomeVideos = videos
-        catalogLoadState = videos.isEmpty ? .empty : .loaded
+        // Cache only explicitly labeled 4K titles for Search zero-state (`本源热播`).
+        store.activeSiteHomeVideos = fourKVideos
+        catalogLoadState = fourKVideos.isEmpty ? .empty : .loaded
     }
 
     private func loadInitialData(isManualSelection: Bool = false) {
