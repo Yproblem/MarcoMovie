@@ -1915,7 +1915,7 @@ public final class SearchViewController: UIViewController,
                         let found = try await Self.withSiteSearchTimeout(seconds: perSiteTimeoutSeconds) {
                             try await cmsClient.search(site: site, keyword: keyword, page: 1, storage: storage)
                         }
-                        return .success(site: site, videos: found)
+                        return .success(site: site, videos: found.filter(\\.hasExplicit4KSourceLabel))
                     } catch let verifyErr as SourceVerificationError {
                         return .verificationRequired(
                             site: site,
@@ -2011,13 +2011,13 @@ public final class SearchViewController: UIViewController,
         #if DEBUG || targetEnvironment(simulator)
         if store.isSimulatorDemoMode {
             let lower = trimmed.lowercased()
-            let matched = SimulatorDemoFixtures.videos.filter {
+            let matched = SimulatorDemoFixtures.videos.filter { $0.hasExplicit4KSourceLabel && (
                 $0.title.lowercased().contains(lower)
                     || $0.tag.lowercased().contains(lower)
                     || $0.remarks.lowercased().contains(lower)
                     || $0.actor.lowercased().contains(lower)
-            }
-            let pool = matched.isEmpty ? SimulatorDemoFixtures.videos : matched
+            ) }
+            let pool = matched
             let demoSites = targetSites.isEmpty ? [SimulatorDemoFixtures.demoSite, SimulatorDemoFixtures.demoSiteAlt] : targetSites
             var demoHits: [(site: CmsSite, video: CmsVideo)] = []
             for v in pool {
@@ -2079,7 +2079,7 @@ public final class SearchViewController: UIViewController,
                     }
                     if !videos.isEmpty {
                         let wasEmpty = self.rawHits.isEmpty
-                        for v in videos {
+                        for v in videos where v.hasExplicit4KSourceLabel {
                             self.rawHits.append((site: site, video: v))
                         }
                         self.scheduleDebouncedSearchRefresh(immediate: wasEmpty)
@@ -2162,7 +2162,7 @@ public final class SearchViewController: UIViewController,
                     guard let self = self, self.searchEpoch == expectedEpoch else { return }
                     guard site.isEffectivelyPrivate == self.store.isPrivacySpaceUnlocked else { return }
                     self.rawHits.removeAll { $0.site.key == site.key }
-                    for v in found {
+                    for v in found where v.hasExplicit4KSourceLabel {
                         self.rawHits.append((site: site, video: v))
                     }
                     self.recomputeAggregatedGroups()
@@ -2509,9 +2509,9 @@ public final class SearchViewController: UIViewController,
 
     private func resolvedHotVideos() -> [CmsVideo] {
         #if DEBUG || targetEnvironment(simulator)
-        if store.isSimulatorDemoMode { return SimulatorDemoFixtures.videos }
+        if store.isSimulatorDemoMode { return SimulatorDemoFixtures.videos.filter(\\.hasExplicit4KSourceLabel) }
         #endif
-        return store.activeSiteHomeVideos
+        return store.activeSiteHomeVideos.filter(\\.hasExplicit4KSourceLabel)
     }
 
     private func applySnapshot() {
