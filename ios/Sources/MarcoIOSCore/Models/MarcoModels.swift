@@ -2343,6 +2343,24 @@ public struct CmsVideo: Codable, Hashable, Identifiable, Sendable {
     public var sanitizedTag: String {
         Self.sanitizeNonDirectoryLabel(tag, isDirectory: isDirectoryItem)
     }
+
+    /// True only when the source metadata explicitly identifies this title/line/file as 4K.
+    /// Actual playback resolution is still verified from the decoded video track by the player.
+    public var hasExplicit4KSourceLabel: Bool {
+        let metadata = [
+            title,
+            remarks,
+            tag,
+            description,
+            lines.map(\\.name).joined(separator: " "),
+            lines.flatMap { line in
+                line.episodes.flatMap { [$0.name, $0.originalFileName] }
+            }.joined(separator: " ")
+        ].joined(separator: " ")
+        return MediaBadges.shared
+            .extractBadges(from: metadata, maxBadges: 24)
+            .contains { $0.id == "res_4k" }
+    }
 }
 
 public struct CmsListing: Codable, Hashable, Sendable {
