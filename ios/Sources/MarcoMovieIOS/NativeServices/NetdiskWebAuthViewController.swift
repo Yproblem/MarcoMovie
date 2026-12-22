@@ -586,7 +586,10 @@ public final class NetdiskWebAuthViewController: UIViewController,
         navigationItem.rightBarButtonItems = rightItems
 
         let config = WKWebViewConfiguration()
-        let store = WKWebsiteDataStore.nonPersistent()
+        // UC login is reused by subsequent playback/configuration flows. Keep its WebKit
+        // session persistent across authorization sheets; credentials are still captured
+        // and stored separately by the normal secure credential pipeline.
+        let store = drive == .uc ? WKWebsiteDataStore.default() : WKWebsiteDataStore.nonPersistent()
         self.dataStore = store
         config.websiteDataStore = store
 
